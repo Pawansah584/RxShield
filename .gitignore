@@ -1,0 +1,74 @@
+# RxShield - Secure Digital Prescription System
+# Author: Pawan Kumar Sah (https://github.com/awansah584)
+# ================================================
+
+# Credentials & Secrets – NEVER COMMIT
+.env
+.env.*
+*.env
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+.python-version
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Runtime generated data (sensitive!)
+data/
+data/*.db
+data/*.sqlite
+
+# Generated certificates and keys (sensitive!)
+certs/doctors/
+certs/pharmacists/
+certs/root_ca.crt
+certs/root_ca.key
+
+# Encrypted vault keys (sensitive!)
+vault/doctors/
+vault/pharmacists/
+vault/root_ca.key.enc
+# Note: vault/users.json is committed for default users (passwords are hashed)
+
+# Generated prescriptions (may contain PHI!)
+prescriptions/
+*.rxp
+
+# Test artifacts
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Documentation builds
+docs/_build/
+site/

@@ -1,0 +1,18 @@
+{
+  "patient": {
+    "name": "John Doe",
+    "dob": "1985-06-15",
+    "id": "P-001"
+  },
+  "medications": [
+    {
+      "name": "Amoxicillin",
+      "dosage": "500mg",
+      "instructions": "Take one capsule three times daily for 7 days"
+    }
+  ],
+  "metadata": {
+    "clinic": "RxShield Health",
+    "notes": "Antibiotic treatment for bacterial infection"
+  }
+}

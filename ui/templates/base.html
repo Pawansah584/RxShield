@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="RxShield - Secure Healthcare Prescription Portal with PKI-backed integrity">
+    <meta name="theme-color" content="#005eb8">
+    <title>RxShield | Secure Healthcare Portal</title>
+
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Typography: Inter (clinical sans-serif) + JetBrains Mono (code) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/static/css/components.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23005eb8' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E">
+
+    <script src="/static/js/theme.js" defer></script>
+    
+    <!-- Toast Notification System + Activity-Based Session Timer -->
+    <script>
+        // Global Toast System
+        window.RxToast = {
+            container: null,
+            
+            init() {
+                if (!this.container) {
+                    this.container = document.createElement('div');
+                    this.container.className = 'rx-toast-container';
+                    this.container.setAttribute('role', 'alert');
+                    this.container.setAttribute('aria-live', 'polite');
+                    document.body.appendChild(this.container);
+                }
+            },
+            
+            show(options) {
+                this.init();
+                const { type = 'info', title, message, duration = 5000 } = options;
+                
+                const icons = {
+                    success: 'fa-check',
+                    error: 'fa-xmark',
+                    warning: 'fa-exclamation',
+                    info: 'fa-info'
+                };
+                
+                const toast = document.createElement('div');
+                toast.className = `rx-toast rx-toast--${type}`;
+                toast.innerHTML = `
+                    <div class="rx-toast__icon">
+                        <i class="fas ${icons[type]}"></i>
+                    </div>
+                    <div class="rx-toast__content">
+                        <div class="rx-toast__title">${title}</div>
+                        ${message ? `<div class="rx-toast__message">${message}</div>` : ''}
+                    </div>
+                    <button class="rx-toast__close" aria-label="Dismiss">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="rx-toast__progress"></div>
+                `;
+                
+                this.container.appendChild(toast);
+                
+                const closeBtn = toast.querySelector('.rx-toast__close');
+                const dismiss = () => {
+                    toast.classList.add('rx-toast--hiding');
+                    setTimeout(() => toast.remove(), 300);
+                };
+                
+                closeBtn.addEventListener('click', dismiss);
+                if (duration > 0) setTimeout(dismiss, duration);
+                
+                return toast;
+            },
+            
+            success(title, message) { return this.show({ type: 'success', title, message }); },
+            error(title, message) { return this.show({ type: 'error', title, message }); },
+            warning(title, message) { return this.show({ type: 'warning', title, message }); },
+            info(title, message) { return this.show({ type: 'info', title, message }); }
+        };
+
+        // Activity-Based Session Timer (resets on user activity)
+        window.RxSessionTimer = {
+            idleTime: 300, // 5 minutes in seconds
+            maxIdleTime: 300,
+            timerEl: null,
+            warningShown: false,
+            
+            init() {
+                this.timerEl = document.getElementById('idle-timer');
+                if (!this.timerEl) return;
+                
+                // Listen for user activity events - RESET timer on any activity
+                const activityEvents = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart', 'click'];
+                activityEvents.forEach(event => {
+                    document.addEventListener(event, () => this.resetTimer(), { passive: true });
+                });
+                
+                // Start the countdown
+                this.startCountdown();
+            },
+            
+            resetTimer() {
+                this.idleTime = this.maxIdleTime;
+                this.warningShown = false;
+                // Visual feedback - brief green flash
+                if (this.timerEl) {
+                    this.timerEl.style.color = '#4ade80';
+                    setTimeout(() => { this.timerEl.style.color = '#fbbf24'; }, 200);
+                }
+            },
+            
+            startCountdown() {
+                setInterval(() => {
+                    this.idleTime--;
+                    
+                    if (this.timerEl) {
+                        const min = Math.floor(this.idleTime / 60).toString().padStart(2, '0');
+                        const sec = (this.idleTime % 60).toString().padStart(2, '0');
+                        this.timerEl.innerText = `${min}:${sec}`;
+                        
+                        // Visual warning when under 60 seconds
+                        if (this.idleTime <= 60) {
+                            this.timerEl.style.color = '#f87171';
+                        }
+                    }
+                    
+                    // Show warning at 60 seconds (only once per idle cycle)
+                    if (this.idleTime === 60 && !this.warningShown) {
+                        this.warningShown = true;
+                        if (window.RxToast) {
+                            window.RxToast.warning('Session expires in 1 minute due to inactivity', 'Inactivity Warning');
+                        }
+                    }
+                    
+                    // Logout ONLY when timer actually reaches 0
+                    if (this.idleTime <= 0) {
+                        window.location.href = '/logout';
+                    }
+                }, 1000);
+            }
+        };
+
+        // Initialize timer when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            window.RxSessionTimer.init();
+        });
+    </script>
+</head>
+<body>
+    {% block chrome_top %}
+    <!-- Top navigation bar -->
+    <nav class="rx-topbar" role="banner">
+        <div class="rx-topbar__inner">
+            <div class="rx-topbar__brand">
+                <svg class="rx-topbar__icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="M12 8v4m0 4h.01" stroke-width="2.5"/>
+                </svg>
+                <span class="rx-topbar__title">Rx<strong>Shield</strong></span>
+                <span class="crypto-badge" style="margin-left: 12px;">
+                    <i class="fas fa-lock"></i> AES-256
+                </span>
+            </div>
+            <div class="rx-topbar__actions" style="display: flex; align-items: center; gap: 12px;">
+                <!-- Dark/Light Mode Toggle -->
+                <button id="theme-toggle" class="rx-theme-toggle" aria-label="Toggle dark mode" title="Toggle dark/light mode">
+                    <i class="fas fa-sun rx-theme-toggle__sun"></i>
+                    <i class="fas fa-moon rx-theme-toggle__moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+    {% endblock %}
+
+    {% block body_content %}
+    <!-- Page content -->
+    <main class="rx-main rx-fade-in" role="main">
+        {% block content %}{% endblock %}
+    </main>
+    {% endblock %}
+
+    {% block chrome_bottom %}
+    <!-- Footer -->
+    <footer class="rx-footer" role="contentinfo">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;">
+            <p>&copy; 2026 RxShield Security Protocol</p>
+            <span style="color: #cbd5e1;">|</span>
+            <div class="crypto-badge crypto-badge--primary">
+                <i class="fas fa-shield-halved"></i> PKI Protected
+            </div>
+            <div class="crypto-badge">
+                <i class="fas fa-fingerprint"></i> SHA-256 Chain
+            </div>
+        </div>
+    </footer>
+    {% endblock %}
+</body>
+</html>

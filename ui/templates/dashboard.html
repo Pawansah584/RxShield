@@ -1,0 +1,3490 @@
+{% extends "base.html" %}
+
+{# Hide the base.html topbar and footer — dashboard has its own sidebar shell #}
+{% block chrome_top %}{% endblock %}
+{% block chrome_bottom %}{% endblock %}
+
+{% block body_content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+
+<style>
+/* ========================================
+   DASHBOARD LAYOUT — Premium Medical UI v2.0
+   3-Column Command Center Grid Layout
+   Left (20%) | Center (50%) | Right (30%)
+   ======================================== */
+:root {
+    /* --- Core palette --- */
+    --rx-primary: #005eb8;
+    --rx-primary-dark: #003d7a;
+    --rx-primary-light: #e0eef9;
+    --rx-accent: #00a39b;
+    --rx-accent-dark: #007f7a;
+    --rx-accent-light: #e0f5f4;
+    --rx-pharmacist: #7c3aed;
+    --rx-pharmacist-light: #ede9fe;
+    --rx-bg: #f0f5fa;
+    --rx-terminal-bg: #020617;
+    --rx-input-glow: 0 0 0 4px rgba(0, 94, 184, 0.12);
+    --rx-danger: #dc2626;
+    --rx-warning: #f59e0b;
+    
+    /* --- 3-Column Grid proportions --- */
+    --panel-left: 20%;
+    --panel-center: 50%;
+    --panel-right: 30%;
+    --sidebar-w: clamp(220px, 20vw, 300px);
+    --audit-w: clamp(280px, 30vw, 400px);
+    
+    /* --- Glassmorphism --- */
+    --glass-bg: rgba(255, 255, 255, 0.65);
+    --glass-blur: 12px;
+    --glass-shadow: 0 8px 32px 0 rgba(0, 94, 184, 0.1);
+    
+    /* --- Fluid typography scale --- */
+    --fluid-xs: clamp(0.6rem, 0.55rem + 0.25vw, 0.7rem);
+    --fluid-sm: clamp(0.7rem, 0.65rem + 0.25vw, 0.8rem);
+    --fluid-base: clamp(0.8rem, 0.75rem + 0.25vw, 0.95rem);
+    --fluid-md: clamp(0.9rem, 0.85rem + 0.25vw, 1.05rem);
+    --fluid-lg: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+    --fluid-xl: clamp(1.15rem, 1rem + 0.75vw, 1.5rem);
+    --fluid-2xl: clamp(1.35rem, 1.15rem + 1vw, 1.85rem);
+    
+    /* --- Fluid spacing --- */
+    --fluid-space-sm: clamp(0.5rem, 0.4rem + 0.5vw, 0.75rem);
+    --fluid-space-md: clamp(0.75rem, 0.6rem + 0.75vw, 1.25rem);
+    --fluid-space-lg: clamp(1rem, 0.8rem + 1vw, 1.75rem);
+    --fluid-space-xl: clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem);
+    
+    /* --- Dark mode colors (will be toggled) --- */
+    --rx-text: #1e293b;
+    --rx-text-muted: #64748b;
+    --rx-border: #e2e8f0;
+    --rx-surface: #ffffff;
+}
+
+html { scroll-behavior: smooth; }
+body { 
+    background: var(--rx-bg);
+    background-image:
+        radial-gradient(ellipse at 15% 10%, rgba(0, 94, 184, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 80%, rgba(0, 163, 155, 0.05) 0%, transparent 45%);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: var(--rx-text);
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    font-size: var(--fluid-base);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ===== DARK MODE SUPPORT ===== */
+body.dark-mode {
+    --rx-bg: #0f172a;
+    --rx-text: #e2e8f0;
+    --rx-text-muted: #94a3b8;
+    --rx-border: #334155;
+    --rx-surface: #1e293b;
+    --glass-bg: rgba(30, 41, 59, 0.85);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    background: var(--rx-bg);
+    background-image:
+        radial-gradient(ellipse at 15% 10%, rgba(0, 94, 184, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 80%, rgba(0, 163, 155, 0.1) 0%, transparent 45%);
+}
+body.dark-mode .rx-card-g {
+    background: var(--glass-bg);
+    border-color: rgba(255,255,255,0.08);
+}
+
+/* ===== AUDIT TABLE IDENTITY BADGE ===== */
+.rx-identity-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #e2e8f0;
+    color: #1e293b;
+}
+body.dark-mode .rx-identity-badge {
+    background: #334155;
+    color: #e2e8f0;
+}
+body.dark-mode .rx-card-g__head {
+    background: rgba(0,0,0,0.2);
+    border-bottom-color: rgba(255,255,255,0.05);
+}
+body.dark-mode .rx-input {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+body.dark-mode .rx-input:focus {
+    background: #0f172a;
+    border-color: var(--rx-primary);
+}
+body.dark-mode .rx-page-header {
+    border-bottom-color: #334155;
+}
+body.dark-mode .rx-page-header p {
+    color: #94a3b8;
+}
+body.dark-mode .rx-table thead {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+}
+body.dark-mode .rx-table tbody tr {
+    border-bottom-color: #334155;
+}
+body.dark-mode .rx-table tbody tr:hover {
+    background: rgba(0,94,184,0.1);
+}
+body.dark-mode .rx-person-row {
+    background: rgba(0,94,184,0.08);
+    border-color: rgba(0,94,184,0.15);
+}
+body.dark-mode .rx-crypto-grid > div {
+    background: var(--rx-surface);
+}
+body.dark-mode .rx-wizard__steps {
+    background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.1) 100%);
+}
+body.dark-mode .rx-wizard__num {
+    background: #1e293b;
+    border-color: #475569;
+    color: #94a3b8;
+}
+body.dark-mode .rx-crypto-tooltip__trigger {
+    background: rgba(0,94,184,0.2);
+}
+body.dark-mode .rx-loading-overlay {
+    background: rgba(15, 23, 42, 0.95);
+}
+body.dark-mode .rx-loading-overlay__title {
+    color: #e2e8f0;
+}
+body.dark-mode .rx-loading-overlay__progress {
+    background: #334155;
+}
+
+/* --- Main shell with 3-column grid --- */
+.rx-shell { 
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr var(--audit-w);
+    min-height: 100vh;
+}
+
+/* ===== LEFT SIDEBAR (Role-Based Theming) ===== */
+.rx-sidebar {
+    width: 100%;
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--rx-primary-dark) 0%, var(--rx-primary) 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 1050;
+    box-shadow: 4px 0 32px rgba(0, 61, 122, 0.2);
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Doctor sidebar accent */
+.rx-sidebar--doctor {
+    background: linear-gradient(180deg, #007f7a 0%, var(--rx-accent) 100%);
+}
+
+/* Pharmacist sidebar accent */
+.rx-sidebar--pharmacist {
+    background: linear-gradient(180deg, #5b21b6 0%, var(--rx-pharmacist) 100%);
+}
+
+/* Admin sidebar accent */
+.rx-sidebar--admin {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+}
+
+.rx-sidebar__brand {
+    padding: 1.25rem 1.5rem;
+    display: flex; align-items: center; justify-content: center;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.rx-sidebar__brand-logo {
+    height: 52px;
+    width: auto;
+    max-width: 160px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    transition: transform 0.25s ease;
+}
+.rx-sidebar__brand-logo:hover {
+    transform: scale(1.04);
+}
+
+/* Profile block with role-based avatar */
+.rx-sidebar__profile {
+    padding: 1.5rem;
+    display: flex; flex-direction: column; align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    background: rgba(0,0,0,0.1);
+}
+.rx-sidebar__avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.3);
+    box-shadow: 
+        0 0 0 4px rgba(255,255,255,0.1),
+        0 8px 24px rgba(0,0,0,0.25);
+    object-fit: cover; 
+    margin-bottom: 12px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.rx-sidebar__avatar:hover {
+    transform: scale(1.05);
+    box-shadow: 
+        0 0 0 4px rgba(255,255,255,0.2),
+        0 12px 32px rgba(0,0,0,0.3);
+}
+.rx-sidebar__user { 
+    font-weight: 700; 
+    font-size: 1rem; 
+    margin-bottom: 4px;
+}
+.rx-sidebar__role {
+    font-size: 0.65rem; 
+    text-transform: uppercase; 
+    letter-spacing: 1.5px;
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.9);
+    padding: 4px 14px; 
+    border-radius: 20px; 
+    margin-top: 8px; 
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Nav links */
+.rx-sidebar__nav { flex: 1; padding: 1.25rem 0; overflow-y: auto; }
+.rx-sidebar__nav-label {
+    padding: 0.6rem 1.5rem; 
+    font-size: 0.6rem; 
+    text-transform: uppercase;
+    letter-spacing: 2px; 
+    color: rgba(255,255,255,0.35); 
+    font-weight: 700;
+}
+.rx-sidebar__link {
+    display: flex; align-items: center; gap: 14px;
+    padding: 0.75rem 1.5rem; 
+    color: rgba(255,255,255,0.65);
+    text-decoration: none; 
+    font-size: 0.875rem; 
+    font-weight: 600;
+    border-left: 3px solid transparent;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+.rx-sidebar__link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background: rgba(255,255,255,0.1);
+    transition: width 0.25s ease;
+}
+.rx-sidebar__link:hover::before,
+.rx-sidebar__link.active::before { width: 100%; }
+.rx-sidebar__link:hover, .rx-sidebar__link.active {
+    color: #fff; 
+    border-left-color: rgba(255,255,255,0.7);
+}
+.rx-sidebar__link i { 
+    width: 22px; 
+    text-align: center; 
+    font-size: 0.95rem;
+    position: relative;
+    z-index: 1;
+}
+.rx-sidebar__link span { 
+    position: relative; 
+    z-index: 1; 
+}
+
+/* Security icon with icons */
+.rx-sidebar__link-icon {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    opacity: 0.7;
+    transition: all 0.25s ease;
+}
+.rx-sidebar__link:hover .rx-sidebar__link-icon,
+.rx-sidebar__link.active .rx-sidebar__link-icon {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+/* Session timer */
+.rx-sidebar__session {
+    padding: 1rem 1.5rem; 
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-family: 'JetBrains Mono', monospace; 
+    font-size: 0.7rem; 
+    text-align: center;
+    color: rgba(255,255,255,0.4);
+    background: rgba(0,0,0,0.1);
+}
+.rx-sidebar__session span { 
+    color: #fbbf24; 
+    font-weight: 700;
+    text-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+}
+
+/* Footer actions */
+.rx-sidebar__footer {
+    padding: 1rem 1.25rem 1.25rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+}
+.rx-sidebar__footer a {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.65rem 1.25rem;
+    border-radius: 25px;
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    box-shadow: 0 4px 16px rgba(220,38,38,0.35);
+    transition: all 0.3s ease;
+    letter-spacing: 0.02em;
+    width: 100%;
+}
+.rx-sidebar__footer a:hover {
+    transform: scale(1.03);
+    box-shadow: 0 6px 24px rgba(220,38,38,0.5);
+    color: #fff;
+}
+
+/* Session Group (timer + terminate) - groups together on small screens */
+.rx-sidebar__session-group {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== CENTRAL ACTION AREA (50% - Main Security Control Center) ===== */
+.rx-action-area {
+    flex: 1;
+    padding: var(--fluid-space-xl);
+    min-height: 100vh;
+    animation: rxSlideUp .5s cubic-bezier(0.4, 0, 0.2, 1) both;
+    overflow-y: auto;
+}
+@keyframes rxSlideUp { 
+    from { opacity: 0; transform: translateY(16px); } 
+    to { opacity: 1; transform: translateY(0); } 
+}
+
+/* Page header - Fluid typography */
+.rx-page-header {
+    margin-bottom: var(--fluid-space-xl); 
+    padding-bottom: var(--fluid-space-lg);
+    border-bottom: 1px solid var(--rx-border);
+    position: relative;
+}
+.rx-page-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: clamp(60px, 8vw, 100px);
+    height: 3px;
+    background: linear-gradient(90deg, var(--rx-primary), var(--rx-accent));
+    border-radius: 2px;
+}
+.rx-page-header h2 { 
+    font-weight: 800; 
+    font-size: var(--fluid-2xl); 
+    margin: 0 0 6px;
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 1.5vw, 16px);
+    letter-spacing: -0.02em;
+}
+.rx-page-header p { 
+    color: var(--rx-text-muted); 
+    font-size: var(--fluid-base); 
+    margin: 0;
+    font-weight: 500;
+}
+
+/* Glass cards - Enhanced */
+.rx-card-g {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur)); 
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid rgba(255,255,255,0.45);
+    border-radius: 16px;
+    box-shadow: var(--glass-shadow);
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: visible; 
+    margin-bottom: 1.75rem;
+    position: relative;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+.rx-card-g::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+}
+.rx-card-g:hover { 
+    transform: translateY(-4px); 
+    box-shadow: 0 16px 48px rgba(0,94,184,0.12);
+}
+.rx-card-g__head {
+    padding: 1.25rem 1.5rem; 
+    display: flex; 
+    align-items: center; 
+    gap: 14px;
+    border-bottom: 1px solid rgba(0,0,0,0.04); 
+    background: rgba(255,255,255,0.5);
+}
+.rx-card-g__head-icon {
+    width: 44px; height: 44px; 
+    border-radius: 12px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    font-size: 1.15rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.rx-card-g__head-icon img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+.rx-card-g__head h6 { 
+    margin: 0; 
+    font-weight: 800; 
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+}
+.rx-card-g__body { padding: 1.5rem; }
+
+/* Cryptographic tooltip indicators */
+.rx-crypto-tooltip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    cursor: help;
+}
+.rx-crypto-tooltip__trigger {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--rx-primary-light);
+    color: var(--rx-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    margin-left: 8px;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+}
+.rx-crypto-tooltip__trigger:hover {
+    background: var(--rx-primary);
+    color: #fff;
+    transform: scale(1.1);
+}
+.rx-crypto-tooltip__content {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    background: #1e293b;
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s;
+    z-index: 100;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    max-width: 280px;
+    white-space: normal;
+    text-align: left;
+    line-height: 1.5;
+}
+.rx-crypto-tooltip__content::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #1e293b;
+}
+.rx-crypto-tooltip:hover .rx-crypto-tooltip__content {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+.rx-crypto-tooltip__label {
+    display: block;
+    color: var(--rx-accent);
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+/* Inputs - Enhanced */
+.rx-input {
+    width: 100%; 
+    padding: 0.875rem 1.125rem; 
+    font-size: 0.9rem; 
+    font-weight: 500; 
+    font-family: inherit;
+    border: 2px solid #e2e8f0; 
+    border-radius: 12px; 
+    background: linear-gradient(180deg, #fff 0%, #fcfdfe 100%);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    color: #1e293b;
+}
+.rx-input:hover { border-color: #cbd5e1; }
+.rx-input:focus { 
+    outline: none; 
+    border-color: var(--rx-primary); 
+    box-shadow: var(--rx-input-glow);
+    background: #fff;
+}
+.rx-input::placeholder { color: #94a3b8; }
+
+/* Input validation states */
+.rx-input--valid {
+    border-color: var(--rx-accent) !important;
+    box-shadow: 0 0 0 3px rgba(0, 163, 155, 0.12);
+}
+.rx-input--invalid {
+    border-color: var(--rx-danger) !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+.rx-input-feedback {
+    font-size: 0.75rem;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.rx-input-feedback--valid { color: var(--rx-accent); }
+.rx-input-feedback--invalid { color: var(--rx-danger); }
+
+/* Buttons - Enhanced */
+.rx-btn {
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 10px;
+    padding: 0.8rem 1.6rem; 
+    border: none; 
+    border-radius: 12px;
+    font-weight: 700; 
+    font-size: 0.8rem; 
+    text-transform: uppercase; 
+    letter-spacing: 0.5px;
+    cursor: pointer; 
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+    font-family: inherit;
+    position: relative;
+    overflow: hidden;
+}
+.rx-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s ease;
+}
+.rx-btn:hover::before { left: 100%; }
+.rx-btn:hover { transform: translateY(-2px); }
+.rx-btn:active { transform: translateY(0); }
+.rx-btn--primary {
+    background: linear-gradient(135deg, var(--rx-primary), var(--rx-accent)); 
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(0,94,184,0.25);
+}
+.rx-btn--primary:hover { 
+    box-shadow: 0 8px 28px rgba(0,94,184,0.35); 
+    filter: brightness(1.05);
+}
+.rx-btn--outline {
+    background: transparent; 
+    color: var(--rx-primary);
+    border: 2px solid var(--rx-primary);
+}
+.rx-btn--outline:hover { 
+    background: var(--rx-primary); 
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(0,94,184,0.25);
+}
+.rx-btn--danger { 
+    background: linear-gradient(135deg, var(--rx-danger), #b91c1c); 
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(220,38,38,0.25);
+}
+.rx-btn--danger:hover { 
+    box-shadow: 0 8px 28px rgba(220,38,38,0.35); 
+}
+.rx-btn--dark { 
+    background: linear-gradient(135deg, #1e293b, #0f172a); 
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(30,41,59,0.25);
+}
+.rx-btn--dark:hover { 
+    box-shadow: 0 8px 28px rgba(30,41,59,0.35); 
+}
+.rx-btn--block { width: 100%; }
+
+/* Sign & Encrypt loading state with progress */
+.rx-btn--securing { pointer-events: none; }
+.rx-btn--securing .rx-btn__label { display: none; }
+.rx-btn--securing .rx-btn__loading { display: inline-flex; align-items: center; gap: 10px; }
+.rx-btn__loading { display: none; }
+@keyframes rxSpin { to { transform: rotate(360deg); } }
+.rx-spinner { animation: rxSpin 0.8s linear infinite; }
+</style>
+
+<style>
+/* ===== WIZARD STEPPER - Enhanced ===== */
+.rx-wizard { position: relative; }
+.rx-wizard__steps {
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    padding: 1.5rem 2rem; 
+    gap: 0;
+    border-bottom: 1px solid rgba(0,0,0,0.04); 
+    background: linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.3) 100%);
+}
+.rx-wizard__step {
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    cursor: default;
+    padding: 0.5rem 0; 
+    position: relative; 
+    white-space: nowrap;
+}
+.rx-wizard__num {
+    width: 36px; height: 36px; 
+    border-radius: 50%; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    font-weight: 800; 
+    font-size: 0.8rem; 
+    border: 2px solid #cbd5e1; 
+    color: #94a3b8;
+    background: #f8fafc; 
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.rx-wizard__step-label {
+    font-size: 0.8rem; 
+    font-weight: 700; 
+    color: #94a3b8; 
+    transition: all 0.4s ease;
+}
+.rx-wizard__connector {
+    width: 56px; 
+    height: 3px; 
+    background: #e2e8f0; 
+    margin: 0 10px;
+    position: relative; 
+    overflow: hidden;
+    border-radius: 2px;
+}
+.rx-wizard__connector::after {
+    content: ''; 
+    position: absolute; 
+    inset: 0; 
+    background: linear-gradient(90deg, var(--rx-accent), var(--rx-primary));
+    transform: scaleX(0); 
+    transform-origin: left; 
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Active step */
+.rx-wizard__step--active .rx-wizard__num {
+    border-color: var(--rx-accent); 
+    color: #fff; 
+    background: linear-gradient(135deg, var(--rx-accent), var(--rx-accent-dark));
+    box-shadow: 0 0 0 5px rgba(0,163,155,0.15), 0 4px 12px rgba(0,163,155,0.25);
+    transform: scale(1.05);
+}
+.rx-wizard__step--active .rx-wizard__step-label { 
+    color: var(--rx-accent); 
+}
+
+/* Completed step */
+.rx-wizard__step--done .rx-wizard__num {
+    border-color: var(--rx-accent); 
+    color: #fff; 
+    background: var(--rx-accent);
+    box-shadow: 0 2px 8px rgba(0,163,155,0.2);
+}
+.rx-wizard__step--done .rx-wizard__step-label { color: #1e293b; }
+.rx-wizard__step--done + .rx-wizard__connector::after { transform: scaleX(1); }
+.rx-wizard__connector--filled::after { transform: scaleX(1) !important; }
+
+/* Panels */
+.rx-wizard__panel { 
+    display: none; 
+    padding: 2rem; 
+    animation: rxWizFade 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
+}
+.rx-wizard__panel--active { display: block; }
+@keyframes rxWizFade { 
+    from { opacity: 0; transform: translateX(16px); } 
+    to { opacity: 1; transform: translateX(0); } 
+}
+
+/* ===== DRAG & DROP ZONE - Enhanced ===== */
+.rx-dropzone {
+    border: 2px dashed #cbd5e1; 
+    border-radius: 16px;
+    padding: 3rem 2rem; 
+    text-align: center; 
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    background: linear-gradient(180deg, #fafbfc 0%, #f8fafc 100%); 
+    position: relative;
+}
+.rx-dropzone:hover { 
+    border-color: var(--rx-accent); 
+    background: linear-gradient(180deg, rgba(0,163,155,0.02) 0%, rgba(0,163,155,0.04) 100%);
+    transform: translateY(-2px);
+}
+.rx-dropzone--over {
+    border-color: var(--rx-accent) !important; 
+    background: rgba(0,163,155,0.08) !important;
+    box-shadow: inset 0 0 0 3px rgba(0,163,155,0.1), 0 8px 24px rgba(0,163,155,0.1);
+    transform: scale(1.01);
+}
+.rx-dropzone--has-file { 
+    border-style: solid; 
+    border-color: var(--rx-accent); 
+    background: linear-gradient(180deg, rgba(0,163,155,0.03) 0%, rgba(0,163,155,0.06) 100%);
+}
+.rx-dropzone__icon { 
+    font-size: 2.5rem; 
+    color: #94a3b8; 
+    margin-bottom: 0.75rem; 
+    transition: all 0.3s;
+    display: block;
+}
+.rx-dropzone--over .rx-dropzone__icon,
+.rx-dropzone--has-file .rx-dropzone__icon { 
+    color: var(--rx-accent);
+    transform: scale(1.15);
+}
+.rx-dropzone__text { 
+    font-size: 0.9rem; 
+    color: #64748b; 
+    font-weight: 600; 
+}
+.rx-dropzone__text em { 
+    color: var(--rx-accent); 
+    font-style: normal; 
+    font-weight: 700; 
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+}
+.rx-dropzone__filename {
+    margin-top: 12px; 
+    font-size: 0.85rem; 
+    font-weight: 700; 
+    color: var(--rx-accent);
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(0,163,155,0.1);
+    border-radius: 20px;
+    display: inline-flex;
+}
+.rx-dropzone input[type="file"] {
+    position: absolute; 
+    inset: 0; 
+    width: 100%; 
+    height: 100%; 
+    opacity: 0; 
+    cursor: pointer;
+}
+
+/* ===== CHECKMARK ANIMATION (Security Success) ===== */
+@keyframes rxCheckDraw {
+    to { stroke-dashoffset: 0; }
+}
+@keyframes rxCheckCircle {
+    to { stroke-dashoffset: 0; }
+}
+@keyframes rxCheckScale {
+    0%   { transform: scale(0.5); opacity: 0; }
+    60%  { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+}
+.rx-checkmark {
+    width: 80px; height: 80px; 
+    margin: 0 auto 1.25rem;
+    animation: rxCheckScale 0.5s ease both;
+}
+.rx-checkmark circle {
+    fill: none; 
+    stroke: var(--rx-accent); 
+    stroke-width: 2;
+    stroke-dasharray: 166; 
+    stroke-dashoffset: 166;
+    animation: rxCheckCircle 0.6s 0.1s ease forwards;
+}
+.rx-checkmark path {
+    fill: none; 
+    stroke: var(--rx-accent); 
+    stroke-width: 3; 
+    stroke-linecap: round; 
+    stroke-linejoin: round;
+    stroke-dasharray: 48; 
+    stroke-dashoffset: 48;
+    animation: rxCheckDraw 0.35s 0.5s ease forwards;
+}
+
+/* Security icon pulse on success */
+@keyframes rxSecurityBurst {
+    0% { box-shadow: 0 0 0 0 rgba(0,163,155,0.6); }
+    50% { box-shadow: 0 0 0 20px rgba(0,163,155,0); }
+    100% { box-shadow: 0 0 0 0 rgba(0,163,155,0); }
+}
+.rx-security-success {
+    animation: rxSecurityBurst 0.8s ease-out;
+}
+
+/* ===== SHAKE ANIMATION (failure) ===== */
+@keyframes rxShake {
+    0%, 100% { transform: translateX(0); }
+    10%, 50%, 90% { transform: translateX(-8px); }
+    30%, 70% { transform: translateX(8px); }
+}
+.rx-shake { animation: rxShake 0.5s ease; }
+
+/* ===== PRESCRIPTION PAPER VIEW - Premium ===== */
+.rx-paper {
+    background:
+        linear-gradient(rgba(255,255,255,0.95), rgba(255,255,255,0.95)),
+        repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(0,94,184,0.04) 27px, rgba(0,94,184,0.04) 28px);
+    border: 1px solid #e2e8f0; 
+    border-radius: 16px; 
+    padding: 2rem;
+    box-shadow: 
+        0 4px 24px rgba(0,0,0,0.06),
+        inset 0 1px 0 rgba(255,255,255,0.8);
+    position: relative;
+    font-family: 'Inter', sans-serif;
+}
+.rx-paper::before {
+    content: ''; 
+    position: absolute; 
+    top: 0; 
+    left: 56px; 
+    bottom: 0; 
+    width: 1px;
+    background: rgba(220,38,38,0.12);
+}
+.rx-paper__header {
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem; 
+    border-bottom: 2px solid var(--rx-accent);
+}
+.rx-paper__header i { color: var(--rx-accent); font-size: 1.1rem; }
+.rx-paper__header span { font-weight: 800; font-size: 0.9rem; color: #1e293b; }
+.rx-paper__badge {
+    margin-left: auto; 
+    font-size: 0.6rem; 
+    font-weight: 700; 
+    text-transform: uppercase;
+    letter-spacing: 1px; 
+    padding: 4px 12px; 
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(0,163,155,0.1), rgba(0,163,155,0.15));
+    color: var(--rx-accent); 
+    border: 1px solid rgba(0,163,155,0.2);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.rx-paper pre {
+    margin: 0; 
+    font-family: 'JetBrains Mono', monospace; 
+    font-size: 0.8rem;
+    line-height: 1.9; 
+    color: #334155; 
+    white-space: pre-wrap; 
+    word-break: break-word;
+    background: rgba(0,0,0,0.02);
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+/* Zone theming - Enhanced */
+.admin-zone .rx-card-g { border-top: 3px solid #1e293b; }
+.admin-zone .rx-card-g__head-icon { background: rgba(30,41,59,0.08); color: #1e293b; }
+.admin-zone .rx-page-header::after { background: linear-gradient(90deg, #1e293b, #475569); }
+
+.doctor-zone .rx-card-g { border-top: 3px solid var(--rx-accent); }
+.doctor-zone .rx-card-g__head-icon { background: rgba(0,163,155,0.1); color: var(--rx-accent); }
+.doctor-zone .rx-page-header::after { background: linear-gradient(90deg, var(--rx-accent), var(--rx-primary)); }
+
+.pharmacist-zone .rx-card-g { border-top: 3px solid var(--rx-pharmacist); }
+.pharmacist-zone .rx-card-g__head-icon { background: rgba(124,58,237,0.1); color: var(--rx-pharmacist); }
+.pharmacist-zone .rx-page-header::after { background: linear-gradient(90deg, var(--rx-pharmacist), #a78bfa); }
+
+/* ===== RIGHT LIVE ACTIVITY SIDEBAR - Enhanced ===== */
+.rx-audit-rail {
+    width: var(--audit-w);
+    position: fixed; 
+    top: 0; 
+    right: 0; 
+    bottom: 0;
+    background: linear-gradient(180deg, #0f172a 0%, var(--rx-terminal-bg) 100%);
+    border-left: 1px solid #1e293b;
+    display: flex; 
+    flex-direction: column;
+    font-family: 'JetBrains Mono', monospace;
+    box-shadow: -8px 0 40px rgba(0,0,0,0.2);
+    z-index: 1040;
+}
+.rx-audit-rail__head {
+    padding: 1.25rem 1.5rem; 
+    border-bottom: 1px solid #1e293b;
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+}
+.rx-audit-rail__dot {
+    width: 12px; height: 12px; 
+    border-radius: 50%; 
+    background: var(--rx-accent);
+    box-shadow: 0 0 10px var(--rx-accent), 0 0 20px rgba(0,163,155,0.3);
+}
+/* Pulse animation for new entries */
+@keyframes rxPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(0,163,155,0.7), 0 0 10px var(--rx-accent); }
+    70%  { box-shadow: 0 0 0 14px rgba(0,163,155,0), 0 0 10px var(--rx-accent); }
+    100% { box-shadow: 0 0 0 0 rgba(0,163,155,0), 0 0 10px var(--rx-accent); }
+}
+.rx-audit-rail__dot--pulse { animation: rxPulse 1.4s ease-out infinite; }
+.rx-audit-rail__title { 
+    color: var(--rx-accent); 
+    font-weight: 700; 
+    font-size: 0.7rem; 
+    letter-spacing: 1.5px;
+    text-shadow: 0 0 10px rgba(0,163,155,0.4);
+}
+.rx-audit-rail__badge {
+    font-size: 0.55rem; 
+    color: rgba(0,163,155,0.8); 
+    border: 1px solid rgba(0,163,155,0.2);
+    padding: 3px 10px; 
+    border-radius: 4px; 
+    background: rgba(0,163,155,0.08);
+    font-weight: 600;
+}
+.rx-audit-rail__stream {
+    flex: 1; 
+    overflow-y: auto; 
+    padding: 1.25rem; 
+    scrollbar-width: thin;
+    scrollbar-color: #1e293b transparent;
+}
+.rx-audit-rail__stream::-webkit-scrollbar { width: 5px; }
+.rx-audit-rail__stream::-webkit-scrollbar-track { background: transparent; }
+.rx-audit-rail__stream::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+
+/* Skeleton loaders for audit entries */
+.rx-audit-skeleton {
+    border-left: 3px solid #1e293b;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 0 10px 10px 0;
+}
+.rx-audit-skeleton__line {
+    height: 10px;
+    background: linear-gradient(90deg, #1e293b 25%, #2d3748 50%, #1e293b 75%);
+    background-size: 200% 100%;
+    animation: rxShimmer 1.5s ease-in-out infinite;
+    border-radius: 3px;
+    margin-bottom: 8px;
+}
+.rx-audit-skeleton__line:last-child { width: 60%; margin-bottom: 0; }
+@keyframes rxShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+.rx-audit-entry {
+    border-left: 3px solid var(--rx-accent); 
+    padding: 10px 14px;
+    margin-bottom: 12px; 
+    background: rgba(0,163,155,0.04);
+    border-radius: 0 10px 10px 0; 
+    animation: rxEntryIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.2s ease;
+}
+.rx-audit-entry:hover {
+    background: rgba(0,163,155,0.08);
+    transform: translateX(2px);
+}
+@keyframes rxEntryIn { 
+    from { opacity: 0; transform: translateX(-12px); } 
+    to { opacity: 1; transform: translateX(0); } 
+}
+.rx-audit-entry__ts { 
+    color: var(--rx-accent); 
+    font-size: 0.65rem; 
+    opacity: 0.5;
+    font-weight: 600;
+}
+.rx-audit-entry__msg { 
+    color: var(--rx-accent); 
+    font-size: 0.75rem; 
+    font-weight: 700;
+    text-shadow: 0 0 8px rgba(0,163,155,0.3);
+    margin-top: 2px;
+}
+.rx-audit-entry__meta { 
+    color: #fff; 
+    opacity: 0.15; 
+    font-size: 0.6rem; 
+    margin-top: 4px;
+}
+.rx-audit-entry--fail { border-left-color: #f43f5e; }
+.rx-audit-entry--fail .rx-audit-entry__ts,
+.rx-audit-entry--fail .rx-audit-entry__msg { 
+    color: #f43f5e;
+    text-shadow: 0 0 8px rgba(244,63,94,0.3);
+}
+.rx-audit-rail__footer {
+    padding: 1rem 1.5rem; 
+    border-top: 1px solid #1e293b;
+    text-align: center; 
+    color: rgba(255,255,255,0.15); 
+    font-size: 0.6rem; 
+    font-weight: 700;
+    background: rgba(0,0,0,0.2);
+    letter-spacing: 0.5px;
+}
+
+/* Personnel list items (admin) - Enhanced */
+.rx-person-row {
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+    padding: 0.75rem 1rem; 
+    margin-bottom: 0.5rem;
+    background: rgba(0,94,184,0.03); 
+    border-radius: 10px; 
+    border: 1px solid rgba(0,94,184,0.06);
+    transition: all 0.25s ease;
+}
+.rx-person-row:hover { 
+    background: rgba(0,94,184,0.08);
+    transform: translateX(4px);
+    box-shadow: 0 2px 8px rgba(0,94,184,0.08);
+}
+
+/* Crypto engine 3-col - Enhanced */
+.rx-crypto-grid { 
+    display: grid; 
+    grid-template-columns: repeat(3, 1fr); 
+    gap: 1px; 
+    background: #e2e8f0;
+    border-radius: 0 0 16px 16px;
+    overflow: hidden;
+}
+.rx-crypto-grid > div { 
+    background: #fff; 
+    padding: 1.5rem;
+}
+.rx-crypto-grid > div:hover {
+    background: #fafbfc;
+}
+
+/* Success / error toast-like banner */
+.rx-feedback {
+    padding: 1rem 1.25rem; 
+    border-radius: 14px; 
+    margin-bottom: 1.25rem;
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    font-weight: 600; 
+    font-size: 0.875rem;
+    animation: rxSlideUp 0.35s ease;
+    border: 1px solid transparent;
+}
+.rx-feedback--success { 
+    background: linear-gradient(135deg, rgba(0,163,155,0.08), rgba(0,163,155,0.12));
+    color: var(--rx-accent-dark); 
+    border-color: rgba(0,163,155,0.15);
+}
+.rx-feedback--error { 
+    background: linear-gradient(135deg, rgba(220,38,38,0.06), rgba(220,38,38,0.1));
+    color: #b91c1c; 
+    border-color: rgba(220,38,38,0.12);
+}
+
+/* Table refinement */
+.rx-table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    font-size: 0.82rem;
+}
+.rx-table thead { 
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    color: #fff;
+}
+.rx-table th { 
+    padding: 0.85rem 1rem; 
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.rx-table td { 
+    padding: 0.75rem 1rem; 
+    text-align: left;
+}
+.rx-table tbody tr { 
+    border-bottom: 1px solid #f1f5f9; 
+    transition: all 0.2s;
+}
+.rx-table tbody tr:hover { 
+    background: rgba(0,94,184,0.03);
+}
+
+/* Loading overlay for Sign & Encrypt */
+.rx-loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(240, 245, 250, 0.95);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.35s ease;
+}
+.rx-loading-overlay--active {
+    opacity: 1;
+    visibility: visible;
+}
+.rx-loading-overlay__icon {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+.rx-loading-overlay__spinner {
+    width: 100%;
+    height: 100%;
+    border: 3px solid #e2e8f0;
+    border-top-color: var(--rx-primary);
+    border-radius: 50%;
+    animation: rxSpin 1s linear infinite;
+}
+.rx-loading-overlay__shield {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    color: var(--rx-accent);
+}
+.rx-loading-overlay__title {
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+.rx-loading-overlay__subtitle {
+    font-size: 0.85rem;
+    color: #64748b;
+    font-family: 'JetBrains Mono', monospace;
+}
+.rx-loading-overlay__progress {
+    width: 300px;
+    height: 4px;
+    background: #e2e8f0;
+    border-radius: 2px;
+    margin-top: 2rem;
+    overflow: hidden;
+}
+.rx-loading-overlay__bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rx-primary), var(--rx-accent));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+/* Responsive: 3-Column Command Center - Collapse at 1200px */
+@media (max-width: 1400px) {
+    :root {
+        --sidebar-w: clamp(200px, 18vw, 260px);
+        --audit-w: clamp(260px, 28vw, 340px);
+    }
+    .rx-action-area { padding: var(--fluid-space-lg); }
+}
+
+@media (max-width: 1200px) {
+    /* Single-column stack on smaller screens */
+    .rx-shell {
+        display: flex;
+        flex-direction: column;
+    }
+    .rx-sidebar {
+        position: relative;
+        width: 100%;
+        min-height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 1rem;
+    }
+    .rx-sidebar__brand { 
+        flex: 0 0 auto; 
+        border-bottom: none; 
+        padding: 0.5rem 1rem;
+    }
+    .rx-sidebar__profile { 
+        display: none; 
+    }
+    .rx-sidebar__nav { 
+        display: flex; 
+        flex-direction: row; 
+        padding: 0; 
+        flex: 1;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    .rx-sidebar__nav-label { display: none; }
+    .rx-sidebar__link {
+        padding: 0.5rem 1rem;
+        border-left: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 8px;
+        font-size: var(--fluid-sm);
+    }
+    .rx-sidebar__link::before { display: none; }
+    .rx-sidebar__link:hover,
+    .rx-sidebar__link.active {
+        border-bottom-color: rgba(255,255,255,0.7);
+        background: rgba(255,255,255,0.1);
+    }
+    .rx-sidebar__session { 
+        flex: 0 0 auto;
+        padding: 0.5rem 1rem;
+        border-top: none;
+    }
+    /* Session Group - stack timer and end session button vertically */
+    .rx-sidebar__session-group {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        margin-left: auto;
+    }
+    /* End Session in top-nav compact form */
+    .rx-sidebar__footer { 
+        display: flex !important;
+        flex: 0 0 auto;
+        padding: 0.25rem 0.75rem 0.25rem;
+        border-top: none;
+    }
+    .rx-sidebar__footer a {
+        padding: 0.4rem 0.9rem;
+        font-size: 0.75rem;
+        border-radius: 20px;
+    }
+    .rx-sidebar__footer a:hover {
+        transform: scale(1.03);
+    }
+    
+    .rx-action-area { 
+        margin: 0;
+        padding: var(--fluid-space-md);
+        min-height: auto;
+    }
+    
+    .rx-audit-rail { 
+        position: relative;
+        width: 100%;
+        height: 300px;
+        border-left: none;
+        border-top: 1px solid #1e293b;
+    }
+}
+
+@media (max-width: 992px) {
+    .rx-crypto-grid { grid-template-columns: 1fr 1fr; }
+    .rx-page-header h2 { font-size: var(--fluid-lg); }
+}
+
+@media (max-width: 768px) {
+    .rx-sidebar { 
+        flex-direction: column;
+        padding: 0.75rem;
+    }
+    .rx-sidebar__nav { 
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+    /* Session group stacks vertically and spans full width */
+    .rx-sidebar__session-group {
+        width: 100%;
+        margin-left: 0;
+        align-items: stretch;
+    }
+    /* Show footer with End Session on small screens */
+    .rx-sidebar__footer {
+        display: flex !important;
+        padding: 0.75rem 1rem 1rem;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .rx-sidebar__footer a {
+        padding: 0.6rem 1rem;
+        font-size: 0.8rem;
+        width: 100%;
+        justify-content: center;
+    }
+    .rx-sidebar__footer a:hover {
+        background: linear-gradient(135deg, #b91c1c, #991b1b);
+    }
+    .rx-mobile-toggle { display: flex !important; }
+    .rx-crypto-grid { grid-template-columns: 1fr; }
+    .rx-page-header h2 { font-size: var(--fluid-md); }
+    .rx-card-g__body { padding: var(--fluid-space-md); }
+    /* Identity section responsive */
+    #section-users .rx-card-g__body {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+    #section-users form > div {
+        grid-template-columns: 1fr !important;
+    }
+}
+.rx-mobile-toggle {
+    display: none; 
+    position: fixed; 
+    bottom: 1.5rem; 
+    left: 1.5rem; 
+    z-index: 1100;
+    width: 52px; 
+    height: 52px; 
+    border-radius: 50%; 
+    border: none;
+    background: linear-gradient(135deg, var(--rx-primary), var(--rx-accent));
+    color: #fff; 
+    font-size: 1.25rem;
+    box-shadow: 0 6px 24px rgba(0,94,184,0.35);
+    cursor: pointer;
+    align-items: center; 
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+.rx-mobile-toggle:hover {
+    transform: scale(1.08);
+    box-shadow: 0 8px 32px rgba(0,94,184,0.45);
+}
+
+/* Mobile logout button - removed (End Session is now in sidebar) */
+.rx-mobile-logout { display: none !important; }
+</style>
+
+<!-- ============================================================
+     LAYOUT SHELL: Sidebar | Action Area | Live Activity Rail
+     Premium Medical-Security Dashboard v2.0
+     ============================================================ -->
+<div class="rx-shell">
+
+    <!-- Loading Overlay for Cryptographic Operations -->
+    <div class="rx-loading-overlay" id="rx-loading-overlay">
+        <div class="rx-loading-overlay__icon">
+            <div class="rx-loading-overlay__spinner"></div>
+            <div class="rx-loading-overlay__shield"><i class="fas fa-shield-halved"></i></div>
+        </div>
+        <div class="rx-loading-overlay__title" id="loading-title">Performing RSA-PSS Signing...</div>
+        <div class="rx-loading-overlay__subtitle" id="loading-subtitle">Encrypting with AES-256-GCM</div>
+        <div class="rx-loading-overlay__progress">
+            <div class="rx-loading-overlay__bar" id="loading-bar"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="rx-toast-container" id="rx-toast-container" role="alert" aria-live="polite"></div>
+
+    <!-- Mobile Logout Button (visible on < 768px) -->
+    <a href="/logout" class="rx-mobile-logout">
+        <i class="fas fa-power-off"></i>
+        <span>End Session</span>
+    </a>
+
+    <!-- ===== LEFT SIDEBAR (Role-Based Theming) ===== -->
+    <aside class="rx-sidebar rx-sidebar--{{ session.role }}" id="rx-sidebar">
+        <div class="rx-sidebar__brand">
+            <img src="/static/img/logo.png" alt="RxShield" class="rx-sidebar__brand-logo">
+        </div>
+
+        <div class="rx-sidebar__profile">
+            <img src="/static/img/avatars/{{ session.role }}.png" alt="{{ session.role }} avatar" class="rx-sidebar__avatar">
+            <span class="rx-sidebar__user">{{ user }}</span>
+            <span class="rx-sidebar__role">
+                {% if session.role == 'doctor' %}Medical Specialist
+                {% elif session.role == 'pharmacist' %}Licensed Pharmacist
+                {% else %}System Administrator
+                {% endif %}
+            </span>
+        </div>
+
+        <nav class="rx-sidebar__nav" role="navigation" aria-label="Main navigation">
+            <div class="rx-sidebar__nav-label">Navigation</div>
+
+            {% if session.role == 'admin' %}
+            <a href="#section-users" class="rx-sidebar__link active">
+                <i class="fas fa-user-gear"></i>
+                <span>Identity Mgmt</span>
+            </a>
+            <a href="#section-personnel" class="rx-sidebar__link">
+                <i class="fas fa-id-card-clip"></i>
+                <span>Personnel</span>
+            </a>
+            <a href="#section-crypto" class="rx-sidebar__link">
+                <i class="fas fa-network-wired"></i>
+                <span>Crypto Engine</span>
+            </a>
+            <a href="#section-forensic" class="rx-sidebar__link">
+                <img src="/static/img/icons/audit.png" class="rx-sidebar__link-icon" alt="">
+                <span>Forensic Audit</span>
+            </a>
+            {% endif %}
+
+            {% if session.role == 'doctor' %}
+            <a href="#section-prescribe" class="rx-sidebar__link active">
+                <img src="/static/img/icons/prescription.png" class="rx-sidebar__link-icon" alt="">
+                <span>Prescribe</span>
+            </a>
+            <a href="#section-export" class="rx-sidebar__link">
+                <i class="fas fa-file-export"></i>
+                <span>Patient Export</span>
+            </a>
+            {% endif %}
+
+            {% if session.role == 'pharmacist' %}
+            <a href="#section-process" class="rx-sidebar__link active">
+                <img src="/static/img/icons/pharmacy.png" class="rx-sidebar__link-icon" alt="">
+                <span>Process Rx</span>
+            </a>
+            {% endif %}
+
+            <div class="rx-sidebar__nav-label" style="margin-top:1.25rem;">Account</div>
+            <a href="/change-password" class="rx-sidebar__link">
+                <i class="fas fa-key"></i>
+                <span>Change Credentials</span>
+            </a>
+        </nav>
+
+        <!-- Session & Logout Group (stacks vertically on smaller screens) -->
+        <div class="rx-sidebar__session-group">
+            <div class="rx-sidebar__session">
+                <i class="fas fa-microchip" style="margin-right: 6px;"></i> SESSION LOCK: <span id="idle-timer">05:00</span>
+            </div>
+
+            <div class="rx-sidebar__footer">
+                <a href="/logout">
+                    <i class="fas fa-power-off"></i>
+                    <span>End Session</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===== CENTRAL ACTION AREA ===== -->
+    <main class="rx-action-area {{ session.role }}-zone" role="main">
+
+        <!-- ── ADMIN DASHBOARD ── -->
+        {% if session.role == 'admin' %}
+        <div class="rx-page-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2>
+                    <i class="fas fa-shield-halved" style="color:#1e293b;"></i> 
+                    Security Control Center
+                </h2>
+                <p>Infrastructure management, identity orchestration &amp; forensic audit</p>
+            </div>
+            <button class="rx-theme-toggle" aria-label="Toggle dark mode" title="Toggle dark/light mode">
+                <i class="fas fa-sun rx-theme-toggle__sun"></i>
+                <i class="fas fa-moon rx-theme-toggle__moon"></i>
+            </button>
+        </div>
+
+        <div id="admin-feedback"></div>
+
+        <!-- Identity Orchestration -->
+        <div id="section-users" class="rx-card-g">
+            <div class="rx-card-g__head">
+                <div class="rx-card-g__head-icon"><i class="fas fa-user-gear"></i></div>
+                <h6>Identity Orchestration</h6>
+                <div class="rx-crypto-tooltip" style="margin-left: auto;">
+                    <span class="rx-crypto-tooltip__trigger">?</span>
+                    <div class="rx-crypto-tooltip__content">
+                        <span class="rx-crypto-tooltip__label">PBKDF2-HMAC-SHA256</span>
+                        Passwords are hashed using PBKDF2 with 600,000 iterations for secure storage.
+                    </div>
+                </div>
+            </div>
+            <div class="rx-card-g__body">
+                <form action="/admin/create-user" method="POST" id="create-user-form">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;">
+                        <div class="rx-input-wrapper">
+                            <input type="text" name="new_username" class="rx-input" placeholder="Authorized Staff Name" required>
+                        </div>
+                        <div class="rx-input-wrapper">
+                            <input type="password" name="new_password" class="rx-input" placeholder="Temporary Access Passphrase" required>
+                            <small style="display:block; margin-top:4px; font-size:0.7rem; color:#94a3b8;">Min 8 chars, uppercase, lowercase, digit, special char</small>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:14px; align-items:center;">
+                        <select name="new_role" class="rx-input" style="flex:1;">
+                            <option value="doctor">Medical Specialist</option>
+                            <option value="pharmacist">Licensed Pharmacist</option>
+                        </select>
+                        <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:600; color:#64748b; white-space:nowrap; cursor:pointer;">
+                            <input type="checkbox" name="must_change" value="true" checked style="width:16px; height:16px; accent-color:var(--rx-primary);">
+                            Must Change
+                        </label>
+                        <button class="rx-btn rx-btn--primary" type="submit">
+                            <i class="fas fa-user-plus"></i> Authorize
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Verified Personnel -->
+        <div id="section-personnel" class="rx-card-g">
+            <div class="rx-card-g__head">
+                <div class="rx-card-g__head-icon"><i class="fas fa-id-card-clip"></i></div>
+                <h6>Verified Personnel</h6>
+                <span style="margin-left: auto; font-size: 0.7rem; color: #64748b; font-weight: 600;">
+                    {{ users_list|length }} registered
+                </span>
+            </div>
+            <div class="rx-card-g__body" style="max-height:280px; overflow-y:auto;">
+                {% for u in users_list %}
+                <div class="rx-person-row" style="display:flex; align-items:center; justify-content:space-between;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--rx-primary-light), #fff); display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-user" style="color: var(--rx-primary); font-size: 0.85rem;"></i>
+                        </div>
+                        <span style="font-weight:700; font-size:0.875rem;">{{ u }}</span>
+                    </div>
+                    {% if u != 'admin' %}
+                    <button class="rx-btn rx-btn--danger" style="padding:4px 10px; font-size:0.7rem;" onclick="confirmRemoveUser('{{ u }}')">
+                        <i class="fas fa-trash"></i> Remove
+                    </button>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Infrastructure Cryptographic Engine -->
+        <div id="section-crypto" class="rx-card-g">
+            <div class="rx-card-g__head">
+                <div class="rx-card-g__head-icon"><i class="fas fa-network-wired"></i></div>
+                <h6>Infrastructure Cryptographic Engine</h6>
+                <div class="rx-crypto-tooltip" style="margin-left: auto;">
+                    <span class="rx-crypto-tooltip__trigger">?</span>
+                    <div class="rx-crypto-tooltip__content">
+                        <span class="rx-crypto-tooltip__label">RSA-4096 PKI</span>
+                        X.509 certificates with RSA-PSS signatures for end-entity authentication.
+                    </div>
+                </div>
+            </div>
+            <div class="rx-crypto-grid" style="border-radius:0 0 16px 16px; overflow:hidden;">
+                <div>
+                    <p style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:#64748b; margin-bottom:14px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-building-columns" style="color: var(--rx-primary);"></i> Trust Root Setup
+                    </p>
+                    <form action="/admin/init-ca" method="POST" id="init-ca-form">
+                        <input type="text" name="cn" class="rx-input" placeholder="Authority Name" style="margin-bottom:10px;">
+                        <input type="password" name="password" class="rx-input" placeholder="CA Master Key" style="margin-bottom:14px;">
+                        <button class="rx-btn rx-btn--outline rx-btn--block"><i class="fas fa-key"></i> Initialize CA</button>
+                    </form>
+                </div>
+                <div>
+                    <p style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:#64748b; margin-bottom:14px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-certificate" style="color: var(--rx-accent);"></i> Credential Issuance
+                    </p>
+                    <form action="/admin/issue-cert" method="POST" id="issue-cert-form">
+                        <input type="text" name="ee_cn" class="rx-input" placeholder="Clinician Name" style="margin-bottom:10px;">
+                        <select name="ee_type" class="rx-input" style="margin-bottom:10px;">
+                            <option value="doctor">Medical Specialist (Doctor)</option>
+                            <option value="pharmacist">Licensed Pharmacist</option>
+                        </select>
+                        <input type="password" name="ee_pass" class="rx-input" placeholder="Clinician Key Passphrase" style="margin-bottom:10px;">
+                        <input type="password" name="ca_pass" class="rx-input" placeholder="CA Master Key" style="margin-bottom:14px;">
+                        <button class="rx-btn rx-btn--primary rx-btn--block"><i class="fas fa-certificate"></i> Sign Certificate</button>
+                    </form>
+                </div>
+                <div>
+                    <p style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:#64748b; margin-bottom:14px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-list" style="color: var(--rx-accent);"></i> Issued Certificates
+                    </p>
+                    <div id="cert-list-container" style="margin-bottom:18px; max-height:220px; overflow-y:auto; border:1px solid var(--rx-border); border-radius:8px;">
+                        <table style="width:100%; border-collapse:collapse; font-size:0.75rem;">
+                            <thead style="position:sticky; top:0; background:var(--rx-bg-card);">
+                                <tr style="border-bottom:1px solid var(--rx-border);">
+                                    <th style="padding:8px 10px; text-align:left; font-weight:600; color:var(--rx-muted);">Name</th>
+                                    <th style="padding:8px 10px; text-align:left; font-weight:600; color:var(--rx-muted);">Type</th>
+                                    <th style="padding:8px 10px; text-align:left; font-weight:600; color:var(--rx-muted);">Serial (Hex)</th>
+                                    <th style="padding:8px 6px; text-align:center; font-weight:600; color:var(--rx-muted);">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cert-list-body">
+                                <tr><td colspan="4" style="padding:16px; text-align:center; color:var(--rx-muted);">Loading certificates...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="rx-btn rx-btn--outline rx-btn--block" onclick="loadCertificateList()" style="margin-bottom:18px;">
+                        <i class="fas fa-sync-alt"></i> Refresh Certificate List
+                    </button>
+                </div>
+                <div>
+                    <p style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:#64748b; margin-bottom:14px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-ban" style="color: var(--rx-danger);"></i> Certificate Revocation
+                    </p>
+                    <form action="/admin/revoke-cert" method="POST" id="revoke-cert-form">
+                        <input type="text" name="serial" id="revoke-serial-input" class="rx-input" placeholder="Hex Serial Code (click from list above)" style="margin-bottom:10px;" required>
+                        <textarea name="reason" class="rx-input" placeholder="Reason for Revocation (required)" rows="2" style="margin-bottom:14px; font-size: clamp(0.8rem, 1.5vw, 0.9rem); resize: vertical; min-height: 60px;" required></textarea>
+                        <button class="rx-btn rx-btn--danger rx-btn--block"><i class="fas fa-ban"></i> Revoke Certificate</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forensic Integrity Audit -->
+        <div id="section-forensic" class="rx-card-g">
+            <div class="rx-card-g__head" style="justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <div class="rx-card-g__head-icon" style="background:rgba(30,41,59,0.08); color:#1e293b;">
+                        <img src="/static/img/icons/audit.png" alt="" style="width: 22px; height: 22px; object-fit: contain;">
+                    </div>
+                    <h6>Forensic Integrity Audit</h6>
+                    <div class="rx-crypto-tooltip">
+                        <span class="rx-crypto-tooltip__trigger">?</span>
+                        <div class="rx-crypto-tooltip__content">
+                            <span class="rx-crypto-tooltip__label">SHA-256 Hash Chain</span>
+                            Each log entry is cryptographically linked to ensure tamper-evident audit trails.
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; align-items: center;">
+                    <input type="password" id="ca-audit-pass" class="rx-input" style="width:220px; padding:0.6rem 1rem; font-size:0.82rem;" placeholder="CA Unlock Passphrase">
+                    <button class="rx-btn rx-btn--dark" onclick="unlockAuditLogs()">
+                        <i class="fas fa-unlock"></i> Decrypt Chain
+                    </button>
+                </div>
+            </div>
+            <div class="rx-card-g__body">
+                <div id="audit-placeholder" style="text-align:center; padding:2.5rem 0; opacity:0.5;">
+                    <img src="/static/img/icons/security.png" alt="" style="width: 56px; height: 56px; margin-bottom: 1rem; opacity: 0.6;">
+                    <p style="font-weight:600; margin:0; font-size: 0.9rem;">Requires Master Authentication to verify SHA-256 hash chain integrity.</p>
+                </div>
+                <div id="audit-table-container" style="display:none;">
+                    <table class="rx-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Protocol</th>
+                                <th>Status</th>
+                                <th>Identity</th>
+                                <th>Tracing</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+
+        <!-- ── DOCTOR DASHBOARD (Clinical Workspace) ── -->
+        {% if session.role == 'doctor' %}
+        <div class="rx-page-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2>
+                    <i class="fas fa-stethoscope" style="color:var(--rx-accent);"></i> 
+                    Clinical Workspace
+                </h2>
+                <p>Sign, encrypt &amp; export prescriptions with PKI-backed integrity</p>
+            </div>
+            <button class="rx-theme-toggle" aria-label="Toggle dark mode" title="Toggle dark/light mode">
+                <i class="fas fa-sun rx-theme-toggle__sun"></i>
+                <i class="fas fa-moon rx-theme-toggle__moon"></i>
+            </button>
+        </div>
+
+        <div id="doctor-feedback"></div>
+
+        <!-- ====== Prescription Wizard (3 Steps) ====== -->
+        <div id="section-prescribe" class="rx-card-g rx-wizard" data-wizard="doc">
+            <!-- Stepper bar -->
+            <div class="rx-wizard__steps">
+                <div class="rx-wizard__step rx-wizard__step--active" data-step="1">
+                    <div class="rx-wizard__num">1</div>
+                    <span class="rx-wizard__step-label">Compose</span>
+                </div>
+                <div class="rx-wizard__connector"></div>
+                <div class="rx-wizard__step" data-step="2">
+                    <div class="rx-wizard__num">2</div>
+                    <span class="rx-wizard__step-label">Authenticate</span>
+                </div>
+                <div class="rx-wizard__connector"></div>
+                <div class="rx-wizard__step" data-step="3">
+                    <div class="rx-wizard__num">3</div>
+                    <span class="rx-wizard__step-label">Sign &amp; Seal</span>
+                </div>
+            </div>
+
+            <form id="sign-form">
+                <!-- Step 1: Compose Payload -->
+                <div class="rx-wizard__panel rx-wizard__panel--active" data-panel="1">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                        <label style="font-weight:700; font-size:0.85rem; color:#64748b; display:flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-file-medical" style="color: var(--rx-accent);"></i> 
+                            Prescription Payload (JSON)
+                        </label>
+                        <div class="rx-crypto-tooltip">
+                            <span class="rx-crypto-tooltip__trigger">?</span>
+                            <div class="rx-crypto-tooltip__content">
+                                <span class="rx-crypto-tooltip__label">AES-256-GCM Encryption</span>
+                                Payload will be encrypted with a unique symmetric key, then the key is wrapped using RSA-OAEP.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rx-input-wrapper" id="payload-wrapper">
+                        <textarea name="payload" id="payload-input" class="rx-input" rows="12" style="font-family:'JetBrains Mono',monospace; font-size:0.85rem; resize:vertical; line-height: 1.7;" required>{% if template_json %}{{ template_json | safe }}{% endif %}</textarea>
+                        <div class="rx-input-feedback" id="payload-feedback" style="display: none;">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Valid JSON structure</span>
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; margin-bottom:4px;">
+                        <small style="color:#94a3b8; font-size:0.72rem;">Fill in patient name, date of birth, ID and medication details.</small>
+                        <button type="button" onclick="resetPayloadTemplate()" style="font-size:0.72rem; color:#64748b; background:none; border:1px solid #cbd5e1; border-radius:6px; padding:3px 10px; cursor:pointer; white-space:nowrap;"><i class="fas fa-rotate-left" style="margin-right:4px;"></i>Reset Template</button>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end; margin-top: 18px;">
+                        <button type="button" class="rx-btn rx-btn--primary" onclick="docStep1Next()">
+                            <span>Continue</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Authenticate -->
+                <div class="rx-wizard__panel" data-panel="2">
+                    <p style="font-size:0.875rem; color:#64748b; margin-bottom:18px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-lock" style="color: var(--rx-accent);"></i> 
+                        Provide your private-key passphrase and OTP to authorise the signing operation.
+                    </p>
+                    <!-- Pharmacist Selector -->
+                    <div style="margin-bottom:18px;">
+                        <label style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 8px;">
+                            <i class="fas fa-hospital-user" style="color: var(--rx-accent); margin-right: 6px;"></i>
+                            Destination Pharmacist
+                        </label>
+                        <select name="pharmacist" id="pharmacist-select" class="rx-input" required style="cursor:pointer;">
+                            <option value="">Loading pharmacists...</option>
+                        </select>
+                        <small style="color:#94a3b8; font-size:0.72rem; display:block; margin-top:6px;">
+                            Select the pharmacist who will decrypt and dispense this prescription.
+                        </small>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px;">
+                        <div>
+                            <label style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 8px;">
+                                Private Key Passphrase
+                                <div class="rx-crypto-tooltip" style="display: inline-flex; vertical-align: middle; margin-left: 6px;">
+                                    <span class="rx-crypto-tooltip__trigger">?</span>
+                                    <div class="rx-crypto-tooltip__content">
+                                        <span class="rx-crypto-tooltip__label">RSA-PSS Signature</span>
+                                        Your private key signs with RSA-PSS (SHA-256) providing non-repudiation.
+                                    </div>
+                                </div>
+                            </label>
+                            <input type="password" name="doc_key_pass" class="rx-input" placeholder="Enter passphrase" required>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 8px;">
+                                One-Time Passcode (OTP)
+                                <div class="rx-crypto-tooltip" style="display: inline-flex; vertical-align: middle; margin-left: 6px;">
+                                    <span class="rx-crypto-tooltip__trigger">?</span>
+                                    <div class="rx-crypto-tooltip__content">
+                                        <span class="rx-crypto-tooltip__label">PBKDF2 Key Derivation + 2FA</span>
+                                        Generate a 6-character code and share it with the patient (verbally, SMS, or written note). The patient must provide this OTP to the pharmacist. This creates two-factor authentication: prescription file + OTP secret.
+                                    </div>
+                                </div>
+                            </label>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <div class="rx-input-wrapper" id="otp-wrapper-doc" style="flex:1;">
+                                    <input type="text" name="otp" id="otp-input-doc" class="rx-input" placeholder="6-character code" required maxlength="6" pattern="[A-Z2-9]{6}" style="text-transform:uppercase;">
+                                </div>
+                                <button type="button" onclick="generateDocOTP()" title="Generate a random 6-character alphanumeric OTP"
+                                    style="flex-shrink:0; height:42px; padding:0 14px; border-radius:8px; border:1.5px solid var(--rx-accent); background:var(--rx-accent-light); color:var(--rx-accent-dark); font-size:0.78rem; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px; transition:background .2s;white-space:nowrap;"
+                                    onmouseover="this.style.background='var(--rx-accent)';this.style.color='#fff'"
+                                    onmouseout="this.style.background='var(--rx-accent-light)';this.style.color='var(--rx-accent-dark)'">
+                                    <i class="fas fa-dice"></i> Generate
+                                </button>
+                            </div>
+                            <small style="font-size:0.72rem; color:#94a3b8; display:block; margin-top:6px;">
+                                <i class="fas fa-user-lock" style="margin-right:4px;"></i>
+                                Share this code with your patient (verbally or via SMS)
+                            </small>
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <button type="button" class="rx-btn rx-btn--outline" onclick="wizardGo('doc',1)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="rx-btn rx-btn--primary" onclick="docStep2Next()">
+                            Continue <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Sign & Seal -->
+                <div class="rx-wizard__panel" data-panel="3">
+                    <div style="text-align:center; padding:1.5rem 0;">
+                        <div id="doc-sign-idle">
+                            <div style="width: 72px; height: 72px; margin: 0 auto 1rem; background: linear-gradient(135deg, var(--rx-accent-light), #fff); border-radius: 50%; display: flex; align-items: center; justify-content: center;" id="sign-icon-container">
+                                <img src="/static/img/icons/security.png" alt="" style="width: 36px; height: 36px;">
+                            </div>
+                            <p style="font-weight:800; color:#1e293b; margin-bottom:6px; font-size: 1.05rem;">Ready to Sign &amp; Encrypt</p>
+                            <p style="font-size:0.85rem; color:#64748b; margin-bottom:1.5rem; max-width: 400px; margin-left: auto; margin-right: auto;">
+                                Your prescription will be digitally signed with your certificate and encrypted for the designated pharmacy.
+                            </p>
+                            <button type="button" id="sign-btn" class="rx-btn rx-btn--primary" style="min-width:260px; padding: 1rem 2rem;" onclick="submitDoctorSign()">
+                                <span class="rx-btn__label"><i class="fas fa-shield-halved"></i> Sign &amp; Encrypt</span>
+                                <span class="rx-btn__loading"><i class="fas fa-shield-halved rx-spinner"></i> Securing&hellip;</span>
+                            </button>
+                        </div>
+                        <!-- Success state -->
+                        <div id="doc-sign-success" style="display:none;">
+                            <svg class="rx-checkmark" viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14.1 27.2l7.1 7.2 16.7-16.8"/></svg>
+                            <p style="font-weight:800; color:var(--rx-accent); font-size:1.15rem;">Prescription Secured</p>
+                            <p id="doc-sign-uuid" style="font-size:0.85rem; color:var(--rx-muted); margin-top: 8px;"></p>
+                            <div style="margin-top:16px; padding:12px; background:rgba(0,94,184,0.15); border:1.5px solid var(--rx-accent); border-radius:8px; max-width:450px; margin-left:auto; margin-right:auto;">
+                                <p style="font-size:0.85rem; color:var(--rx-text); line-height:1.6; margin:0;">
+                                    <i class="fas fa-info-circle" style="color:var(--rx-accent); margin-right:6px;"></i>
+                                    <strong>Important:</strong> Share the <span id="doc-otp-reminder" style="font-weight:700; color:var(--rx-accent);">OTP</span> with your patient verbally, via SMS, or written separately. They'll need it to fill the prescription.
+                                </p>
+                            </div>
+                        </div>
+                        <!-- Error state -->
+                        <div id="doc-sign-error" style="display:none;">
+                            <div style="width: 72px; height: 72px; margin: 0 auto 1rem; background: rgba(220,38,38,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-triangle-exclamation" style="font-size:2rem; color:var(--rx-danger);"></i>
+                            </div>
+                            <p id="doc-sign-errmsg" style="font-weight:700; color:var(--rx-danger); font-size: 0.95rem;"></p>
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:flex-start; margin-top:0.75rem;">
+                        <button type="button" class="rx-btn rx-btn--outline" onclick="wizardGo('doc',2)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Patient Export (refined card) -->
+        <div id="section-export" class="rx-card-g">
+            <div class="rx-card-g__head">
+                <div class="rx-card-g__head-icon"><i class="fas fa-file-export"></i></div>
+                <h6>Patient Export</h6>
+            </div>
+            <div class="rx-card-g__body">
+
+                <!-- Format selector tabs -->
+                <div style="display:flex; gap:10px; margin-bottom:18px;">
+                    <label id="fmt-rxp-lbl" onclick="exportSelectFmt('rxp')"
+                        style="flex:1; cursor:pointer; border:2px solid var(--rx-primary); border-radius:10px;
+                               padding:10px 12px; display:flex; align-items:center; gap:10px;
+                               background:rgba(0,94,184,0.06); transition:all .2s;">
+                        <input type="radio" name="_fmt_ui" value="rxp" checked style="display:none;">
+                        <span style="width:32px;height:32px;border-radius:8px;background:rgba(0,94,184,0.12);
+                                     display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fas fa-file-shield" style="color:var(--rx-primary);"></i>
+                        </span>
+                        <div>
+                            <div style="font-weight:700;font-size:.82rem;">Digital Package</div>
+                            <div style="font-size:.7rem;color:#94a3b8;">Encrypted .rxp file</div>
+                        </div>
+                    </label>
+                    <label id="fmt-pdf-lbl" onclick="exportSelectFmt('pdf')"
+                        style="flex:1; cursor:pointer; border:2px solid #e2e8f0; border-radius:10px;
+                               padding:10px 12px; display:flex; align-items:center; gap:10px;
+                               background:transparent; transition:all .2s;">
+                        <input type="radio" name="_fmt_ui" value="pdf" style="display:none;">
+                        <span style="width:32px;height:32px;border-radius:8px;background:rgba(220,38,38,0.08);
+                                     display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fas fa-file-pdf" style="color:#dc2626;"></i>
+                        </span>
+                        <div>
+                            <div style="font-weight:700;font-size:.82rem;">Printable PDF</div>
+                            <div style="font-size:.7rem;color:#94a3b8;">Dispatch slip with QR code</div>
+                        </div>
+                    </label>
+                </div>
+
+                <form id="export-form" onsubmit="return handleExport(event)" autocomplete="off">
+                    <input type="hidden" name="export_format" id="export-format-hidden" value="rxp">
+                    <div style="display:grid; grid-template-columns:2fr 1fr; gap:12px; margin-bottom:14px;">
+                        <div>
+                            <label style="font-size:.68rem;font-weight:700;text-transform:uppercase;
+                                          color:#64748b;letter-spacing:.5px;display:block;margin-bottom:4px;">
+                                <i class="fas fa-fingerprint" style="color:var(--rx-primary);margin-right:4px;"></i>
+                                Prescription UUID
+                            </label>
+                            <input type="text" name="rxp_uuid" id="export-uuid-input"
+                                   class="rx-input" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                                   style="font-family:'JetBrains Mono',monospace;font-size:.82rem;"
+                                   required autocomplete="off">
+                        </div>
+                        <div>
+                            <label style="font-size:.68rem;font-weight:700;text-transform:uppercase;
+                                          color:#64748b;letter-spacing:.5px;display:block;margin-bottom:4px;">
+                                <i class="fas fa-shield-halved" style="color:var(--rx-primary);margin-right:4px;"></i>
+                                OTP Code
+                            </label>
+                            <input type="text" name="otp" class="rx-input"
+                                   placeholder="6-char code" maxlength="6"
+                                   style="text-transform:uppercase;" pattern="[A-Z2-9]{6}" autocomplete="one-time-code" required>
+                            <small style="font-size:0.65rem; color:#94a3b8; display:block; margin-top:4px;">
+                                Same OTP shared with patient
+                            </small>
+                        </div>
+                    </div>
+                    <button type="submit" class="rx-btn rx-btn--primary" id="export-submit-btn">
+                        <i class="fas fa-cloud-arrow-down"></i>
+                        <span id="export-btn-label">Download Package</span>
+                    </button>
+                </form>
+
+                <!-- Auto-fill UUID tip -->
+                <p style="margin:10px 0 0;font-size:.72rem;color:#94a3b8;">
+                    <i class="fas fa-circle-info" style="margin-right:4px;"></i>
+                    The UUID is shown after completing the <strong>Sign &amp; Encrypt</strong> step above.
+                    Exported files are automatically deleted from the server after 90 seconds.
+                </p>
+
+                <div id="export-result" style="margin-top:1rem;"></div>
+            </div>
+        </div>
+        {% endif %}
+
+
+        <!-- ── PHARMACIST DASHBOARD (3-Step Wizard) ── -->
+        {% if session.role == 'pharmacist' %}
+        <div class="rx-page-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h2>
+                    <i class="fas fa-prescription-bottle-medical" style="color:var(--rx-pharmacist);"></i> 
+                    Pharmacy Processing Station
+                </h2>
+                <p>Verify, decrypt &amp; redeem prescriptions securely</p>
+            </div>
+            <button class="rx-theme-toggle" aria-label="Toggle dark mode" title="Toggle dark/light mode">
+                <i class="fas fa-sun rx-theme-toggle__sun"></i>
+                <i class="fas fa-moon rx-theme-toggle__moon"></i>
+            </button>
+        </div>
+
+        <div id="pharm-feedback"></div>
+
+        <div id="section-process" class="rx-card-g rx-wizard" data-wizard="pharm">
+            <!-- Stepper -->
+            <div class="rx-wizard__steps">
+                <div class="rx-wizard__step rx-wizard__step--active" data-step="1">
+                    <div class="rx-wizard__num">1</div>
+                    <span class="rx-wizard__step-label">Upload Package</span>
+                </div>
+                <div class="rx-wizard__connector"></div>
+                <div class="rx-wizard__step" data-step="2">
+                    <div class="rx-wizard__num">2</div>
+                    <span class="rx-wizard__step-label">Verify OTP</span>
+                </div>
+                <div class="rx-wizard__connector"></div>
+                <div class="rx-wizard__step" data-step="3">
+                    <div class="rx-wizard__num">3</div>
+                    <span class="rx-wizard__step-label">Dispense</span>
+                </div>
+            </div>
+
+            <form id="pharm-form">
+                <!-- Step 1: Upload Package (Drag & Drop or UUID Lookup) -->
+                <div class="rx-wizard__panel rx-wizard__panel--active" data-panel="1">
+
+                    <!-- UUID / QR lookup strip -->
+                    <div style="background:rgba(124,58,237,0.07); border:1px solid rgba(124,58,237,0.25); border-radius:10px; padding:14px 16px; margin-bottom:18px;">
+                        <p style="font-size:0.75rem; font-weight:700; color:var(--rx-pharmacist); margin:0 0 10px; display:flex; align-items:center; gap:8px;">
+                            <i class="fas fa-qrcode"></i> Lookup by UUID / QR Scan
+                        </p>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <input type="text" id="pharm-uuid-input"
+                                   class="rx-input" style="flex:1; font-family:monospace; font-size:0.82rem;"
+                                   placeholder="Paste or scan UUID here…"
+                                   autocomplete="off" spellcheck="false">
+                            <button type="button" class="rx-btn rx-btn--primary" id="pharm-uuid-lookup-btn"
+                                    onclick="pharmLookupUUID()" style="white-space:nowrap; padding:0 18px;">
+                                <i class="fas fa-magnifying-glass"></i> Lookup
+                            </button>
+                        </div>
+                        <div id="pharm-uuid-status" style="font-size:0.78rem; margin-top:8px; min-height:1.2em;"></div>
+                    </div>
+
+                    <p style="font-size:0.8rem; color:#94a3b8; text-align:center; margin:0 0 12px;">— or upload manually —</p>
+
+                    <p style="font-size:0.875rem; color:#64748b; margin-bottom:16px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-cloud-arrow-up" style="color: var(--rx-pharmacist);"></i> 
+                        Upload the signed prescription package (.rxp) to begin processing.
+                    </p>
+                    <div class="rx-dropzone" id="pharm-dropzone">
+                        <input type="file" name="rxp_file" id="pharm-file-input" accept=".rxp,.json" required>
+                        <div class="rx-dropzone__icon"><i class="fas fa-cloud-arrow-up"></i></div>
+                        <div class="rx-dropzone__text">Drag &amp; drop your <em>.rxp</em> file here, or <em>browse</em></div>
+                        <div class="rx-dropzone__filename" id="pharm-file-name" style="display:none;"></div>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end; margin-top:18px;">
+                        <button type="button" class="rx-btn rx-btn--primary" id="pharm-step1-next" onclick="pharmStep1Next()" disabled>
+                            Continue <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Verify OTP -->
+                <div class="rx-wizard__panel" data-panel="2">
+                    <p style="font-size:0.875rem; color:#64748b; margin-bottom:16px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-key" style="color: var(--rx-pharmacist);"></i> 
+                        Enter the one-time passcode (provided by the patient) and your pharmacist key passphrase.
+                    </p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px;">
+                        <div>
+                            <label style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 8px;">
+                                One-Time Passcode
+                                <div class="rx-crypto-tooltip" style="display: inline-flex; vertical-align: middle; margin-left: 6px;">
+                                    <span class="rx-crypto-tooltip__trigger">?</span>
+                                    <div class="rx-crypto-tooltip__content">
+                                        <span class="rx-crypto-tooltip__label">Patient Verification Code</span>
+                                        Ask the patient for the 6-character code given by their doctor. This OTP + prescription file provide two-factor authentication. Without both, the prescription cannot be decrypted.
+                                    </div>
+                                </div>
+                            </label>
+                            <div class="rx-input-wrapper" id="otp-wrapper-pharm">
+                                <input type="text" name="otp" id="otp-input-pharm" class="rx-input" placeholder="6-character code" required maxlength="6" pattern="[A-Z2-9]{6}" style="text-transform:uppercase;">
+                            </div>
+                        </div>
+                        <div>
+                            <label style="font-size: 0.75rem; font-weight: 700; color: #64748b; display: block; margin-bottom: 8px;">
+                                Pharmacist Key Passphrase
+                                <div class="rx-crypto-tooltip" style="display: inline-flex; vertical-align: middle; margin-left: 6px;">
+                                    <span class="rx-crypto-tooltip__trigger">?</span>
+                                    <div class="rx-crypto-tooltip__content">
+                                        <span class="rx-crypto-tooltip__label">RSA Key Unwrapping</span>
+                                        Private key decrypts the wrapped symmetric key via RSA-OAEP.
+                                    </div>
+                                </div>
+                            </label>
+                            <input type="password" name="pharm_pass" class="rx-input" placeholder="Enter passphrase">
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <button type="button" class="rx-btn rx-btn--outline" onclick="wizardGo('pharm',1)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="rx-btn rx-btn--primary" onclick="pharmStep2Next()">
+                            Continue <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Dispense -->
+                <div class="rx-wizard__panel" data-panel="3">
+                    <div id="pharm-dispense-idle">
+                        <p style="font-size:0.875rem; color:#64748b; margin-bottom:18px; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-prescription-bottle-medical" style="color: var(--rx-pharmacist);"></i> 
+                            Choose an action to perform on the uploaded prescription package.
+                        </p>
+                        <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:1.25rem;">
+                            <button type="button" class="rx-btn rx-btn--outline" onclick="submitPharmAction('verify')" style="min-width: 140px;">
+                                <img src="/static/img/icons/security.png" alt="" style="width: 18px; height: 18px;">
+                                Verify Only
+                            </button>
+                            <button type="button" class="rx-btn rx-btn--primary" onclick="submitPharmAction('decrypt')" style="min-width: 140px;">
+                                <i class="fas fa-lock-open"></i> Decrypt
+                            </button>
+                            <button type="button" class="rx-btn rx-btn--primary" style="background:linear-gradient(135deg,var(--rx-pharmacist),var(--rx-accent)); min-width: 140px;" onclick="submitPharmAction('redeem')">
+                                <i class="fas fa-receipt"></i> Redeem
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Processing spinner -->
+                    <div id="pharm-dispense-loading" style="display:none; text-align:center; padding:2.5rem 0;">
+                        <div style="width: 64px; height: 64px; margin: 0 auto 1rem; position: relative;">
+                            <div style="width: 100%; height: 100%; border: 3px solid #e2e8f0; border-top-color: var(--rx-pharmacist); border-radius: 50%; animation: rxSpin 1s linear infinite;"></div>
+                            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-shield-halved" style="font-size: 24px; color: var(--rx-pharmacist);"></i>
+                            </div>
+                        </div>
+                        <p style="font-weight:700; color:#64748b;">Processing&hellip;</p>
+                    </div>
+
+                    <!-- Success (with checkmark + optional paper view) -->
+                    <div id="pharm-dispense-success" style="display:none; text-align:center;">
+                        <svg class="rx-checkmark rx-security-success" viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14.1 27.2l7.1 7.2 16.7-16.8"/></svg>
+                        <p id="pharm-success-msg" style="font-weight:800; color:var(--rx-accent); font-size:1.1rem;"></p>
+                        <div id="pharm-payload-paper" style="display:none; text-align:left; margin-top:1.5rem;"></div>
+                    </div>
+
+                    <!-- Error (shake) -->
+                    <div id="pharm-dispense-error" style="display:none; text-align:center;">
+                        <div style="width: 72px; height: 72px; margin: 0 auto 1rem; background: rgba(220,38,38,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-triangle-exclamation" style="font-size:2rem; color:var(--rx-danger);"></i>
+                        </div>
+                        <p id="pharm-error-msg" style="font-weight:700; color:var(--rx-danger);"></p>
+                    </div>
+
+                    <div style="display:flex; justify-content:flex-start; gap:12px; margin-top:1.25rem;">
+                        <button type="button" class="rx-btn rx-btn--outline" onclick="pharmRestart()">
+                            <i class="fas fa-rotate-right"></i> Start Over
+                        </button>
+                        <button type="button" class="rx-btn rx-btn--primary" onclick="pharmTryAnotherAction()">
+                            <i class="fas fa-list-check"></i> Try Another Action
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+
+        <!-- ── PASSWORD CHANGE (shared) ── -->
+        {% if show_pw_change %}
+
+        {% if force_pw_change %}
+        <div style="background:linear-gradient(135deg,#7f1d1d,#991b1b); border-radius:14px; padding:18px 22px; margin-bottom:22px; display:flex; align-items:flex-start; gap:14px;">
+            <i class="fas fa-triangle-exclamation" style="color:#fbbf24; font-size:1.4rem; margin-top:2px; flex-shrink:0;"></i>
+            <div>
+                <p style="margin:0 0 4px; font-weight:800; font-size:0.95rem; color:#fef2f2;">Action Required: Change Your Password</p>
+                <p style="margin:0; font-size:0.82rem; color:#fecaca; line-height:1.5;">
+                    Your account was assigned a temporary password by an administrator.
+                    You <strong>must</strong> set a new password before accessing any other features.
+                    You will be redirected here until this is completed.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div style="display:flex; flex-wrap:wrap; gap:1.25rem; align-items:flex-start;">
+
+        <!-- Card 1: Change Password + Forgot Password flow -->
+        <div class="rx-card-g" style="max-width:480px; flex:1; min-width:280px;">
+            <div class="rx-card-g__head">
+                <div class="rx-card-g__head-icon" style="background:rgba(251,191,36,0.15); color:#f59e0b;"><i class="fas fa-key"></i></div>
+                <h6>Change Password</h6>
+            </div>
+            <div class="rx-card-g__body">
+                {% if error %}
+                <div class="rx-feedback rx-feedback--error"><i class="fas fa-triangle-exclamation"></i> {{ error }}</div>
+                {% endif %}
+
+                <!-- Step 0: Normal change password -->
+                <div id="pw-change-section">
+                    <form action="/change-password" method="POST">
+                        <input type="password" name="old_pw" class="rx-input" placeholder="Current Password" required style="margin-bottom:10px;">
+                        <input type="password" name="new_pw" class="rx-input" placeholder="New Password" required style="margin-bottom:4px;">
+                        <small style="display:block; margin-bottom:10px; font-size:0.7rem; color:#94a3b8;">Min 8 chars, uppercase, lowercase, digit, special char</small>
+                        <input type="password" name="confirm_pw" class="rx-input" placeholder="Confirm Password" required style="margin-bottom:14px;">
+                        <button class="rx-btn rx-btn--primary rx-btn--block"><i class="fas fa-check"></i> Update Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Change Username -->
+        <div class="rx-card-g" style="max-width:480px; flex:1; min-width:280px;">
+            <div class="rx-card-g__head">
+                <div class="rx-card-g__head-icon" style="background:rgba(99,102,241,0.15); color:#6366f1;"><i class="fas fa-user-pen"></i></div>
+                <h6>Change Username</h6>
+            </div>
+            <div class="rx-card-g__body">
+                {% if username_error %}
+                <div class="rx-feedback rx-feedback--error"><i class="fas fa-triangle-exclamation"></i> {{ username_error }}</div>
+                {% endif %}
+                <form action="/update-username" method="POST" id="update-username-form">
+                    <input type="text" class="rx-input" value="{{ user }}" disabled style="margin-bottom:10px; opacity:0.6; cursor:not-allowed;">
+                    <input type="text" name="new_username" id="new-username-input" class="rx-input" placeholder="New Username" required autocomplete="off" style="margin-bottom:4px;">
+                    <small style="display:block; margin-bottom:4px; font-size:0.7rem; color:#94a3b8;">3–32 chars: letters, digits, _ . - only</small>
+                    <small id="username-validation-msg" style="display:none; color:#dc2626; font-size:0.72rem; font-weight:600; margin-bottom:8px;"></small>
+                    <input type="password" name="password" class="rx-input" placeholder="Current Password (to confirm)" required style="margin-bottom:14px; margin-top:6px;">
+                    <button type="submit" class="rx-btn rx-btn--primary rx-btn--block"><i class="fas fa-user-check"></i> Update Username</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Card 3: Recovery Email -->
+        <div class="rx-card-g" style="max-width:480px; flex:1; min-width:280px;">
+            <div class="rx-card-g__head">
+                <div class="rx-card-g__head-icon" style="background:rgba(16,185,129,0.15); color:#10b981;"><i class="fas fa-envelope-circle-check"></i></div>
+                <h6>Recovery Email</h6>
+            </div>
+            <div class="rx-card-g__body">
+                <p style="font-size:0.82rem; color:#64748b; margin-bottom:12px;">Register an email address to use for password recovery OTPs.</p>
+                <input type="email" id="recovery-email-field" class="rx-input"
+                       placeholder="your@email.com" value="{{ user_email }}" style="margin-bottom:6px;">
+                <small id="recovery-email-msg" style="display:block; font-size:0.72rem; margin-bottom:10px; color:#64748b;"></small>
+                <button class="rx-btn rx-btn--primary rx-btn--block" onclick="rxSaveEmail()">
+                    <i class="fas fa-floppy-disk"></i> Save Recovery Email
+                </button>
+            </div>
+        </div>
+
+        </div><!-- end flex row -->
+        {% endif %}
+
+    </main>
+
+
+    <!-- ===== RIGHT LIVE ACTIVITY RAIL ===== -->
+    <aside class="rx-audit-rail" aria-label="Live activity log">
+        <div class="rx-audit-rail__head">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div class="rx-audit-rail__dot rx-audit-rail__dot--pulse" id="audit-pulse"></div>
+                <span class="rx-audit-rail__title">LIVE ACTIVITY</span>
+            </div>
+            <span class="rx-audit-rail__badge">
+                <i class="fas fa-lock" style="font-size: 0.45rem; margin-right: 4px;"></i>
+                AES-256-GCM
+            </span>
+        </div>
+        <div class="rx-audit-rail__stream" id="live-log-list">
+            <!-- Skeleton loaders for initial state -->
+            <div class="rx-audit-skeleton" id="audit-skeleton-1">
+                <div class="rx-audit-skeleton__line" style="width: 40%;"></div>
+                <div class="rx-audit-skeleton__line" style="width: 80%;"></div>
+                <div class="rx-audit-skeleton__line" style="width: 60%;"></div>
+            </div>
+            <div class="rx-audit-skeleton" id="audit-skeleton-2">
+                <div class="rx-audit-skeleton__line" style="width: 35%;"></div>
+                <div class="rx-audit-skeleton__line" style="width: 75%;"></div>
+                <div class="rx-audit-skeleton__line" style="width: 50%;"></div>
+            </div>
+            <div class="rx-audit-skeleton" id="audit-skeleton-3">
+                <div class="rx-audit-skeleton__line" style="width: 45%;"></div>
+                <div class="rx-audit-skeleton__line" style="width: 70%;"></div>
+                <div class="rx-audit-skeleton__line" style="width: 55%;"></div>
+            </div>
+            <!-- Initial system-ready entry -->
+            <div class="rx-audit-entry" style="display: none;" id="initial-audit-entry">
+                <div class="rx-audit-entry__ts">#SYSTEM_READY</div>
+                <div class="rx-audit-entry__msg">&gt; RXS_KERNEL_LOAD: SHA256_CHAIN</div>
+                <div class="rx-audit-entry__meta">_trace: system_init</div>
+            </div>
+        </div>
+        <div class="rx-audit-rail__footer">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <i class="fas fa-microchip" style="opacity: 0.6;"></i>
+                <span>RX-OS CORE v6.2.5 // PORT_8000</span>
+            </div>
+        </div>
+    </aside>
+
+</div>
+
+<!-- Mobile sidebar toggle -->
+<button class="rx-mobile-toggle" onclick="document.getElementById('rx-sidebar').classList.toggle('open')">
+    <i class="fas fa-bars"></i>
+</button>
+
+<!-- Bootstrap JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ===================================================
+   RxShield Dashboard Scripts v2.0
+   Timers | Live Logs | Wizard Engine | Crypto Ops
+   =================================================== */
+
+(function() {
+    'use strict';
+
+    // ========== LOADING OVERLAY ==========
+    const loadingOverlay = {
+        el: document.getElementById('rx-loading-overlay'),
+        title: document.getElementById('loading-title'),
+        subtitle: document.getElementById('loading-subtitle'),
+        bar: document.getElementById('loading-bar'),
+        progress: 0,
+        
+        show(title = 'Processing...', subtitle = 'Please wait') {
+            this.title.textContent = title;
+            this.subtitle.textContent = subtitle;
+            this.progress = 0;
+            this.bar.style.width = '0%';
+            this.el.classList.add('rx-loading-overlay--active');
+            this.animate();
+        },
+        
+        animate() {
+            const interval = setInterval(() => {
+                if (this.progress < 90) {
+                    this.progress += Math.random() * 15;
+                    this.bar.style.width = Math.min(this.progress, 90) + '%';
+                }
+            }, 300);
+            this._interval = interval;
+        },
+        
+        complete(success = true) {
+            clearInterval(this._interval);
+            this.bar.style.width = '100%';
+            setTimeout(() => {
+                this.el.classList.remove('rx-loading-overlay--active');
+            }, 400);
+        },
+        
+        hide() {
+            clearInterval(this._interval);
+            this.el.classList.remove('rx-loading-overlay--active');
+        }
+    };
+
+    // Session countdown is handled by window.RxSessionTimer in base.html (single instance)
+
+    // ========== LIVE ACTIVITY LOG STREAM ==========
+    let previousLogCount = 0;
+    let initialLoad = true;
+    
+    function fetchLiveLogs() {
+        fetch('/api/live-logs')
+            .then(r => r.json())
+            .then(data => {
+                const list = document.getElementById("live-log-list");
+                const pulse = document.getElementById("audit-pulse");
+                const logs = data.logs || [];
+
+                // Remove skeleton loaders on first successful fetch
+                if (initialLoad) {
+                    ['audit-skeleton-1', 'audit-skeleton-2', 'audit-skeleton-3'].forEach(id => {
+                        const skel = document.getElementById(id);
+                        if (skel) skel.remove();
+                    });
+                    const initEntry = document.getElementById('initial-audit-entry');
+                    if (initEntry) initEntry.style.display = 'block';
+                    initialLoad = false;
+                }
+
+                // Trigger fresh pulse when new entries arrive
+                if (logs.length !== previousLogCount && logs.length > 0) {
+                    pulse.classList.remove("rx-audit-rail__dot--pulse");
+                    void pulse.offsetWidth; // reflow
+                    pulse.classList.add("rx-audit-rail__dot--pulse");
+                    previousLogCount = logs.length;
+                }
+
+                if (logs.length > 0) {
+                    list.innerHTML = "";
+                    logs.forEach(log => {
+                        const ts  = log.timestamp.split("T")[1].substring(0, 8);
+                        const ok  = log.status === "SUCCESS";
+                        const cls = ok ? "" : " rx-audit-entry--fail";
+                        // Extract and display revocation reason if present
+                        let details = log.details || '';
+                        let reasonHtml = '';
+                        if (log.operation === 'REVOKE_CERT' && details) {
+                            reasonHtml = `<div class="rx-audit-entry__reason" style="color: #f87171; font-size: 0.65rem; margin-top: 2px; font-style: italic;">${details}</div>`;
+                        }
+                        list.innerHTML += `
+                            <div class="rx-audit-entry${cls}">
+                                <div class="rx-audit-entry__ts">#SEQ_${ts}</div>
+                                <div class="rx-audit-entry__msg">&gt; ${log.operation.toUpperCase()}: ${log.status}</div>
+                                ${reasonHtml}
+                                <div class="rx-audit-entry__meta">_trace: ${log.actor_role}${log.cert_serial ? ' | cert:' + log.cert_serial.substring(0,8) + '...' : ''}</div>
+                            </div>`;
+                    });
+                    list.scrollTop = list.scrollHeight;
+                }
+            })
+            .catch(() => {});
+    }
+    
+    setInterval(fetchLiveLogs, 2500);
+    fetchLiveLogs(); // Initial fetch
+
+    // ========== SIDEBAR NAVIGATION ==========
+    document.querySelectorAll('.rx-sidebar__link[href^="#"]').forEach(link => {
+        link.addEventListener('click', function() {
+            document.querySelectorAll('.rx-sidebar__link').forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    // ========== INPUT VALIDATION ==========
+    // JSON Validation for Payload
+    const payloadInput = document.getElementById('payload-input');
+    const payloadWrapper = document.getElementById('payload-wrapper');
+    const payloadFeedback = document.getElementById('payload-feedback');
+    
+    if (payloadInput) {
+        let debounceTimer;
+        payloadInput.addEventListener('input', function() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                const val = this.value.trim();
+                if (!val) {
+                    payloadWrapper.classList.remove('rx-input-wrapper--valid', 'rx-input-wrapper--error');
+                    if (payloadFeedback) payloadFeedback.style.display = 'none';
+                    return;
+                }
+                try {
+                    JSON.parse(val);
+                    payloadWrapper.classList.remove('rx-input-wrapper--error');
+                    payloadWrapper.classList.add('rx-input-wrapper--valid');
+                    if (payloadFeedback) {
+                        payloadFeedback.innerHTML = '<i class="fas fa-check-circle"></i><span>Valid JSON structure</span>';
+                        payloadFeedback.style.display = 'flex';
+                        payloadFeedback.style.color = 'var(--rx-accent)';
+                    }
+                } catch (e) {
+                    payloadWrapper.classList.remove('rx-input-wrapper--valid');
+                    payloadWrapper.classList.add('rx-input-wrapper--error');
+                    if (payloadFeedback) {
+                        payloadFeedback.innerHTML = '<i class="fas fa-triangle-exclamation"></i><span>Invalid JSON syntax</span>';
+                        payloadFeedback.style.display = 'flex';
+                        payloadFeedback.style.color = 'var(--rx-danger)';
+                    }
+                }
+            }, 300);
+        });
+    }
+
+    // OTP Input Validation (6 alphanumeric characters: A-Z excluding O/I, 2-9)
+    function setupOTPValidation(inputId, wrapperId) {
+        const input = document.getElementById(inputId);
+        const wrapper = document.getElementById(wrapperId);
+        if (!input || !wrapper) return;
+
+        input.addEventListener('input', function() {
+            // Convert to uppercase and keep only valid alphanumeric chars (A-Z except O/I, 2-9)
+            this.value = this.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, '').slice(0, 6);
+            if (this.value.length === 6) {
+                wrapper.classList.add('rx-input-wrapper--valid');
+                wrapper.classList.remove('rx-input-wrapper--error');
+            } else if (this.value.length > 0) {
+                wrapper.classList.remove('rx-input-wrapper--valid', 'rx-input-wrapper--error');
+            } else {
+                wrapper.classList.remove('rx-input-wrapper--valid', 'rx-input-wrapper--error');
+            }
+        });
+
+        input.addEventListener('blur', function() {
+            if (this.value.length > 0 && this.value.length < 6) {
+                wrapper.classList.add('rx-input-wrapper--error');
+            }
+        });
+    }
+    
+    setupOTPValidation('otp-input-doc', 'otp-wrapper-doc');
+
+    // ========== WIZARD STEP VALIDATORS ==========
+    window.docStep1Next = function() {
+        const ta = document.getElementById('payload-input');
+        if (!ta || !ta.value.trim()) {
+            if (window.RxToast) window.RxToast.warning('Please fill in the prescription payload before continuing', 'Payload Required');
+            if (ta) ta.focus();
+            return;
+        }
+
+        let parsed;
+        try {
+            parsed = JSON.parse(ta.value);
+        } catch (e) {
+            if (window.RxToast) window.RxToast.warning('Prescription payload must be valid JSON', 'Invalid JSON');
+            ta.focus();
+            return;
+        }
+
+        // ── Required field checks ──
+        const p = parsed.patient || {};
+        if (!(p.name || '').trim()) {
+            if (window.RxToast) window.RxToast.warning('Patient name is required', 'Incomplete Payload');
+            ta.focus(); return;
+        }
+        if (!(p.dob || '').trim() || (p.dob || '').trim() === 'YYYY-MM-DD') {
+            if (window.RxToast) window.RxToast.warning('Patient date of birth is required (YYYY-MM-DD)', 'Incomplete Payload');
+            ta.focus(); return;
+        }
+        if (!(p.id || '').trim()) {
+            if (window.RxToast) window.RxToast.warning('Patient ID is required', 'Incomplete Payload');
+            ta.focus(); return;
+        }
+
+        const meds = parsed.medications;
+        if (!Array.isArray(meds) || meds.length === 0) {
+            if (window.RxToast) window.RxToast.warning('At least one medication entry is required', 'Incomplete Payload');
+            ta.focus(); return;
+        }
+        for (let i = 0; i < meds.length; i++) {
+            const m = meds[i] || {};
+            if (!(m.name || '').trim()) {
+                if (window.RxToast) window.RxToast.warning(`Medication #${i + 1}: name is required`, 'Incomplete Payload');
+                ta.focus(); return;
+            }
+            if (!(m.dosage || '').trim()) {
+                if (window.RxToast) window.RxToast.warning(`Medication #${i + 1}: dosage is required`, 'Incomplete Payload');
+                ta.focus(); return;
+            }
+            if (!(m.instructions || '').trim()) {
+                if (window.RxToast) window.RxToast.warning(`Medication #${i + 1}: instructions are required`, 'Incomplete Payload');
+                ta.focus(); return;
+            }
+        }
+        // metadata.notes is optional — no check needed
+
+        wizardGo('doc', 2);
+    };
+
+    window.docStep2Next = function() {
+        const passEl = document.querySelector('[name="doc_key_pass"]');
+        const otpEl  = document.getElementById('otp-input-doc');
+        const pass   = passEl ? passEl.value.trim() : '';
+        const otp    = otpEl  ? otpEl.value.trim()  : '';
+        if (!pass) {
+            if (window.RxToast) window.RxToast.warning('Please enter your Private Key Passphrase', 'Passphrase Required');
+            if (passEl) passEl.focus();
+            return;
+        }
+        if (!otp || !/^[A-Z2-9]{6}$/.test(otp.toUpperCase())) {
+            if (window.RxToast) window.RxToast.warning('Please enter a valid 6-character alphanumeric OTP (or click Generate)', 'OTP Required');
+            if (otpEl) otpEl.focus();
+            return;
+        }
+        wizardGo('doc', 3);
+    };
+
+    window.pharmStep2Next = function() {
+        const otpEl = document.getElementById('otp-input-pharm');
+        const otp   = otpEl ? otpEl.value.trim() : '';
+        if (!otp || !/^[A-Z2-9]{6}$/.test(otp.toUpperCase())) {
+            if (window.RxToast) window.RxToast.warning('Please enter the 6-character alphanumeric OTP shared by the doctor', 'OTP Required');
+            if (otpEl) otpEl.focus();
+            return;
+        }
+        wizardGo('pharm', 3);
+    };
+
+    window.generateDocOTP = function() {
+        // Generate alphanumeric OTP matching backend (32-char set: no 0O, 1Il)
+        const charset = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let otp = '';
+        for (let i = 0; i < 6; i++) {
+            otp += charset.charAt(Math.floor(Math.random() * charset.length));
+        }
+        const input = document.getElementById('otp-input-doc');
+        input.value = otp;
+        // Briefly flash the field green to confirm generation
+        input.style.transition = 'border-color .15s, background .15s';
+        input.style.borderColor = 'var(--rx-accent)';
+        input.style.background  = 'var(--rx-accent-light)';
+        setTimeout(() => {
+            input.style.borderColor = '';
+            input.style.background  = '';
+        }, 800);
+        // Trigger validation highlight update
+        input.dispatchEvent(new Event('input'));
+    };
+    setupOTPValidation('otp-input-pharm', 'otp-wrapper-pharm');
+
+    // ========== WIZARD ENGINE ==========
+    window.wizardGo = function(wizId, step) {
+        const wiz = document.querySelector(`.rx-wizard[data-wizard="${wizId}"]`);
+        if (!wiz) return;
+        
+        const steps  = wiz.querySelectorAll('.rx-wizard__step');
+        const conns  = wiz.querySelectorAll('.rx-wizard__connector');
+        const panels = wiz.querySelectorAll('.rx-wizard__panel');
+
+        steps.forEach((s, i) => {
+            const n = i + 1;
+            s.classList.remove('rx-wizard__step--active', 'rx-wizard__step--done');
+            if (n < step)  s.classList.add('rx-wizard__step--done');
+            if (n === step) s.classList.add('rx-wizard__step--active');
+        });
+        
+        conns.forEach((c, i) => {
+            c.classList.toggle('rx-wizard__connector--filled', i < step - 1);
+        });
+        
+        panels.forEach(p => {
+            p.classList.toggle('rx-wizard__panel--active', +p.dataset.panel === step);
+        });
+
+        // Load pharmacist list when navigating to doctor Step 2
+        if (wizId === 'doc' && step === 2) {
+            loadPharmacists();
+        }
+    };
+
+    var RX_PAYLOAD_TEMPLATE = {}; // populated via fetch
+
+    function loadPharmacists() {
+        const select = document.getElementById('pharmacist-select');
+        if (!select) return;
+        select.innerHTML = '<option value="">Loading pharmacists...</option>';
+        fetch('/api/list-pharmacists')
+            .then(r => r.json())
+            .then(pharmacists => {
+                if (pharmacists.length === 0) {
+                    select.innerHTML = '<option value="">No pharmacists with certificates available</option>';
+                } else {
+                    select.innerHTML = '<option value="">Select a pharmacist...</option>';
+                    pharmacists.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p.username;
+                        opt.textContent = p.username;
+                        select.appendChild(opt);
+                    });
+                }
+            })
+            .catch(() => {
+                select.innerHTML = '<option value="">Error loading pharmacists</option>';
+            });
+    }
+
+    function resetPayloadTemplate(showNotice) {
+        fetch('/api/prescription-template')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var ta = document.getElementById('payload-input');
+                if (!ta) return;
+                ta.value = JSON.stringify(data, null, 4);
+                // Trigger validation highlight
+                ta.dispatchEvent(new Event('input'));
+                // Clear any sign success/error banners
+                var errEl = document.getElementById('doc-sign-error');
+                if (errEl) errEl.style.display = 'none';
+                // Show brief notification (only when user clicked the button)
+                if (showNotice !== false) {
+                    if (window.RxToast) {
+                        window.RxToast.success('Prescription template loaded.', 'Template Reset');
+                    }
+                }
+            })
+            .catch(function() {
+                // Silent fail on non-doctor pages where API returns 403
+            });
+    }
+
+    // Legacy alias kept for any remaining references
+    function rxLoadPayloadTemplate() { resetPayloadTemplate(false); }
+
+    // Auto-fill on page load when the textarea is present and empty
+    (function() {
+        var ta = document.getElementById('payload-input');
+        if (!ta) return;
+        // If Jinja2 already injected content, just trigger validation; else fetch
+        if (ta.value.trim() && ta.value.trim() !== '{}') {
+            ta.dispatchEvent(new Event('input'));
+        } else {
+            resetPayloadTemplate(false);
+        }
+    })();
+
+    // ========== DOCTOR WORKFLOWS ==========
+    window.submitDoctorSign = function() {
+        const form = document.getElementById('sign-form');
+        const btn  = document.getElementById('sign-btn');
+        const fd   = new FormData(form);
+
+        // Validate pharmacist selection
+        const pharmacist = document.getElementById('pharmacist-select').value;
+        if (!pharmacist) {
+            if (window.RxToast) {
+                window.RxToast.warning('Please select a destination pharmacist', 'Validation Error');
+            }
+            wizardGo('doc', 2); // Jump back to Step 2
+            return;
+        }
+        fd.append('pharmacist', pharmacist);
+
+        // Validate JSON before submission
+        const payload = fd.get('payload');
+        if (payload) {
+            try {
+                JSON.parse(payload);
+            } catch (e) {
+                if (window.RxToast) {
+                    window.RxToast.error('Please enter valid JSON in the prescription payload', 'Validation Error');
+                }
+                wizardGo('doc', 1);
+                return;
+            }
+        }
+
+        // Show loading overlay
+        loadingOverlay.show('Performing RSA-PSS Signing...', 'Encrypting with AES-256-GCM');
+        
+        btn.classList.add('rx-btn--securing');
+        document.getElementById('doc-sign-success').style.display = 'none';
+        document.getElementById('doc-sign-error').style.display   = 'none';
+
+        fetch('/doctor/sign', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                loadingOverlay.complete(data.status === 'success');
+                btn.classList.remove('rx-btn--securing');
+                
+                if (data.status === 'success') {
+                    document.getElementById('doc-sign-idle').style.display    = 'none';
+                    document.getElementById('doc-sign-success').style.display = 'block';
+                    document.getElementById('doc-sign-uuid').textContent = `${data.message}  (UUID: ${data.uuid})`;
+
+                    // Display the OTP in the reminder message
+                    const otpValue = fd.get('otp');
+                    const otpReminderEl = document.getElementById('doc-otp-reminder');
+                    if (otpReminderEl && otpValue) {
+                        otpReminderEl.textContent = otpValue;
+                    }
+
+                    // Auto-fill the Export card UUID field
+                    const exportUuidInput = document.getElementById('export-uuid-input');
+                    if (exportUuidInput && data.uuid) {
+                        exportUuidInput.value = data.uuid;
+                        // Briefly highlight the export section to guide the doctor
+                        const exportSection = document.getElementById('section-export');
+                        if (exportSection) {
+                            exportSection.style.transition = 'box-shadow .4s ease';
+                            exportSection.style.boxShadow = '0 0 0 3px rgba(0,94,184,0.35)';
+                            setTimeout(() => { exportSection.style.boxShadow = ''; }, 2200);
+                        }
+                    }
+
+                    // Auto-fill the Export OTP field (since it's the same OTP)
+                    const exportOtpInput = document.querySelector('#export-form input[name="otp"]');
+                    if (exportOtpInput && otpValue) {
+                        exportOtpInput.value = otpValue;
+                    }
+
+                    // Show success toast
+                    if (window.RxToast) {
+                        window.RxToast.success('Prescription signed and encrypted successfully', 'Cryptographic Operation Complete');
+                    }
+                } else {
+                    // Shake animation
+                    const card = document.querySelector('.rx-wizard[data-wizard="doc"]');
+                    card.classList.add('rx-shake');
+                    setTimeout(() => card.classList.remove('rx-shake'), 600);
+                    
+                    document.getElementById('doc-sign-idle').style.display   = 'none';
+                    document.getElementById('doc-sign-error').style.display  = 'block';
+                    document.getElementById('doc-sign-errmsg').textContent   = data.message;
+                    
+                    // Show error toast
+                    if (window.RxToast) {
+                        window.RxToast.error(data.message, 'Signing Failed');
+                    }
+                }
+            })
+            .catch(() => {
+                loadingOverlay.hide();
+                btn.classList.remove('rx-btn--securing');
+                
+                const card = document.querySelector('.rx-wizard[data-wizard="doc"]');
+                card.classList.add('rx-shake');
+                setTimeout(() => card.classList.remove('rx-shake'), 600);
+                
+                document.getElementById('doc-sign-idle').style.display  = 'none';
+                document.getElementById('doc-sign-error').style.display = 'block';
+                document.getElementById('doc-sign-errmsg').textContent  = 'Network error — please retry.';
+                
+                if (window.RxToast) {
+                    window.RxToast.error('Network error — please retry', 'Connection Failed');
+                }
+            });
+    };
+
+    // ── Doctor Export ─────────────────────────────────────────────────────
+    // Format selector UI
+    window.exportSelectFmt = function(fmt) {
+        document.getElementById('export-format-hidden').value = fmt;
+        const rxpLbl = document.getElementById('fmt-rxp-lbl');
+        const pdfLbl = document.getElementById('fmt-pdf-lbl');
+        const btnLbl = document.getElementById('export-btn-label');
+        if (fmt === 'pdf') {
+            pdfLbl.style.borderColor = '#dc2626';
+            pdfLbl.style.background  = 'rgba(220,38,38,0.06)';
+            rxpLbl.style.borderColor = '#e2e8f0';
+            rxpLbl.style.background  = 'transparent';
+            btnLbl.textContent = 'Download PDF';
+        } else {
+            rxpLbl.style.borderColor = 'var(--rx-primary)';
+            rxpLbl.style.background  = 'rgba(0,94,184,0.06)';
+            pdfLbl.style.borderColor = '#e2e8f0';
+            pdfLbl.style.background  = 'transparent';
+            btnLbl.textContent = 'Download Package';
+        }
+    };
+
+    window.handleExport = function(e) {
+        e.preventDefault();
+        const fd      = new FormData(e.target);
+        const btn     = document.getElementById('export-submit-btn');
+        const box     = document.getElementById('export-result');
+        const fmt     = document.getElementById('export-format-hidden').value;
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing export…';
+        box.innerHTML = '';
+
+        fetch('/doctor/export', { method: 'POST', body: fd })
+            .then(async r => {
+                const ct = r.headers.get('content-type') || '';
+
+                // Error path — server returned JSON
+                if (ct.includes('application/json')) {
+                    const data = await r.json();
+                    box.innerHTML = `<div class="rx-feedback rx-feedback--error">
+                        <i class="fas fa-triangle-exclamation"></i> ${data.message || 'Export failed.'}</div>`;
+                    if (window.RxToast) window.RxToast.error(data.message, 'Export Failed');
+                    return;
+                }
+
+                // Success path — server returned the file
+                const blob = await r.blob();
+                const cd   = r.headers.get('Content-Disposition') || '';
+                const fnM  = cd.match(/filename="([^"]+)"/);
+                const filename = fnM ? fnM[1] : (fmt === 'pdf' ? 'prescription.pdf' : 'prescription.rxp');
+
+                const url = URL.createObjectURL(blob);
+                const a   = document.createElement('a');
+                a.href     = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+                const fmtLabel = fmt === 'pdf' ? 'PDF dispatch slip' : '.rxp encrypted package';
+                box.innerHTML = `<div class="rx-feedback rx-feedback--success">
+                    <i class="fas fa-circle-check"></i>
+                    <strong>${filename}</strong> downloaded successfully.
+                    <span style="display:block;margin-top:4px;font-size:.78rem;opacity:.75;">
+                        File will be deleted from the server automatically. Keep a local copy.
+                    </span>
+                </div>`;
+                if (window.RxToast) window.RxToast.success(`${fmtLabel} downloaded`, 'Export Complete');
+            })
+            .catch(() => {
+                box.innerHTML = `<div class="rx-feedback rx-feedback--error">
+                    <i class="fas fa-triangle-exclamation"></i> Network error — please retry.</div>`;
+                if (window.RxToast) window.RxToast.error('Network error', 'Export Failed');
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fas fa-cloud-arrow-down"></i> <span id="export-btn-label">${
+                    fmt === 'pdf' ? 'Download PDF' : 'Download Package'}</span>`;
+            });
+        return false;
+    };
+
+    // ========== PHARMACIST WORKFLOWS ==========
+    // Drag & Drop Zone
+    (function initDropzone() {
+        const zone  = document.getElementById('pharm-dropzone');
+        const input = document.getElementById('pharm-file-input');
+        const label = document.getElementById('pharm-file-name');
+        const btn   = document.getElementById('pharm-step1-next');
+        if (!zone) return;
+
+        function showFile(file) {
+            label.innerHTML = `<i class="fas fa-file-circle-check"></i> ${file.name}`;
+            label.style.display = 'flex';
+            zone.classList.add('rx-dropzone--has-file');
+            btn.disabled = false;
+            
+            if (window.RxToast) {
+                window.RxToast.info(`File "${file.name}" ready for processing`, 'File Selected');
+            }
+        }
+
+        input.addEventListener('change', () => { 
+            if (input.files.length) showFile(input.files[0]); 
+        });
+
+        zone.addEventListener('dragover', e => { 
+            e.preventDefault(); 
+            zone.classList.add('rx-dropzone--over'); 
+        });
+        
+        zone.addEventListener('dragleave', e => { 
+            e.preventDefault(); 
+            zone.classList.remove('rx-dropzone--over'); 
+        });
+        
+        zone.addEventListener('drop', e => {
+            e.preventDefault();
+            zone.classList.remove('rx-dropzone--over');
+            if (e.dataTransfer.files.length) {
+                input.files = e.dataTransfer.files;
+                showFile(e.dataTransfer.files[0]);
+            }
+        });
+    })();
+
+    window.pharmStep1Next = function() {
+        const input = document.getElementById('pharm-file-input');
+        if (!input || !input.files.length) return;
+        wizardGo('pharm', 2);
+    };
+
+    // ── UUID / QR lookup ──────────────────────────────────────────
+    window.pharmLookupUUID = async function() {
+        const uuidRaw  = (document.getElementById('pharm-uuid-input').value || '').trim();
+        const statusEl = document.getElementById('pharm-uuid-status');
+        const btn      = document.getElementById('pharm-uuid-lookup-btn');
+
+        // Parse UUID out of a full QR string: RXSHIELD|UUID:<uuid>|ISSUED:...
+        let uuid = uuidRaw;
+        const qrMatch = uuidRaw.match(/UUID:([a-f0-9\-]{32,})/i);
+        if (qrMatch) uuid = qrMatch[1];
+
+        if (!uuid) {
+            statusEl.innerHTML = '<span style="color:var(--rx-danger);"><i class="fas fa-triangle-exclamation"></i> Please enter a UUID or scan a QR code.</span>';
+            return;
+        }
+
+        btn.disabled = true;
+        statusEl.innerHTML = '<span style="color:#94a3b8;"><i class="fas fa-spinner fa-spin"></i> Looking up…</span>';
+
+        try {
+            const res  = await fetch(`/api/find-rxp?uuid=${encodeURIComponent(uuid)}`);
+            const data = await res.json();
+
+            if (!data.found) {
+                statusEl.innerHTML = `<span style="color:var(--rx-danger);"><i class="fas fa-circle-xmark"></i> ${data.message || 'Not found.'}</span>`;
+                btn.disabled = false;
+                return;
+            }
+
+            // Fetch the actual file as a blob and load it into the file input
+            statusEl.innerHTML = '<span style="color:#94a3b8;"><i class="fas fa-spinner fa-spin"></i> Loading prescription file…</span>';
+            const fileRes  = await fetch(`/api/get-rxp/${encodeURIComponent(uuid)}`);
+            if (!fileRes.ok) throw new Error('Failed to retrieve .rxp file.');
+
+            const blob     = await fileRes.blob();
+            const file     = new File([blob], data.filename, { type: 'application/octet-stream' });
+            const dt       = new DataTransfer();
+            dt.items.add(file);
+
+            const fileInput = document.getElementById('pharm-file-input');
+            fileInput.files = dt.files;
+
+            // Update the UI exactly as a manual file selection would
+            const nameEl = document.getElementById('pharm-file-name');
+            nameEl.textContent = data.filename;
+            nameEl.style.display = 'block';
+            document.getElementById('pharm-dropzone').classList.add('rx-dropzone--has-file');
+            document.getElementById('pharm-step1-next').disabled = false;
+
+            statusEl.innerHTML = `<span style="color:var(--rx-accent);"><i class="fas fa-circle-check"></i> Found: <strong>${data.filename}</strong> — click Continue to proceed.</span>`;
+            if (window.RxToast) window.RxToast.success('Prescription loaded from UUID lookup', 'QR Lookup');
+        } catch (err) {
+            statusEl.innerHTML = `<span style="color:var(--rx-danger);"><i class="fas fa-triangle-exclamation"></i> ${err.message}</span>`;
+        } finally {
+            btn.disabled = false;
+        }
+    };
+
+    // Allow pressing Enter in the UUID box to trigger lookup
+    document.addEventListener('DOMContentLoaded', function() {
+        const uuidInput = document.getElementById('pharm-uuid-input');
+        if (uuidInput) {
+            uuidInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') { e.preventDefault(); window.pharmLookupUUID(); }
+            });
+        }
+        // Pre-load pharmacist list for doctors
+        const pharmSelect = document.getElementById('pharmacist-select');
+        if (pharmSelect) {
+            loadPharmacists();
+        }
+    });
+
+    window.submitPharmAction = function(action) {
+        const form    = document.getElementById('pharm-form');
+
+        // ── Pre-flight validation ──
+        const otpVal  = (form.querySelector('[name="otp"]') || {}).value || '';
+        if (!otpVal.trim() || !/^[A-Z2-9]{6}$/i.test(otpVal.trim())) {
+            if (window.RxToast) window.RxToast.warning('Please enter the 6-character alphanumeric OTP before proceeding', 'OTP Required');
+            wizardGo('pharm', 2);
+            const otpEl = document.getElementById('otp-input-pharm');
+            if (otpEl) otpEl.focus();
+            return;
+        }
+        if (action === 'decrypt' || action === 'redeem') {
+            const passVal = (form.querySelector('[name="pharm_pass"]') || {}).value || '';
+            if (!passVal.trim()) {
+                if (window.RxToast) window.RxToast.warning('Please enter your Pharmacist Key Passphrase', 'Passphrase Required');
+                wizardGo('pharm', 2);
+                const passEl = form.querySelector('[name="pharm_pass"]');
+                if (passEl) passEl.focus();
+                return;
+            }
+        }
+
+        const fd      = new FormData(form);
+        fd.append('action', action);
+
+        const idle    = document.getElementById('pharm-dispense-idle');
+        const loading = document.getElementById('pharm-dispense-loading');
+        const success = document.getElementById('pharm-dispense-success');
+        const error   = document.getElementById('pharm-dispense-error');
+
+        idle.style.display    = 'none';
+        loading.style.display = 'block';
+        success.style.display = 'none';
+        error.style.display   = 'none';
+
+        const actionLabels = {
+            'verify': 'Verifying RSA-PSS Signature...',
+            'decrypt': 'Decrypting with AES-256-GCM...',
+            'redeem': 'Processing Redemption...'
+        };
+        
+        if (window.RxToast) {
+            window.RxToast.info(actionLabels[action] || 'Processing...', 'Operation Started');
+        }
+
+        fetch('/pharmacist/process', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                loading.style.display = 'none';
+                
+                if (data.status === 'success') {
+                    success.style.display = 'block';
+                    document.getElementById('pharm-success-msg').textContent = data.message || 'Done';
+                    
+                    const paper = document.getElementById('pharm-payload-paper');
+                    if (data.payload) {
+                        paper.style.display = 'block';
+                        paper.innerHTML = `
+                            <div class="rx-paper">
+                                <div class="rx-paper__header">
+                                    <i class="fas fa-file-prescription"></i>
+                                    <span>Decrypted Prescription</span>
+                                    <span class="rx-paper__badge"><i class="fas fa-lock-open" style="margin-right:4px;"></i> VERIFIED</span>
+                                </div>
+                                <pre>${JSON.stringify(data.payload, null, 2)}</pre>
+                            </div>`;
+                    } else {
+                        paper.style.display = 'none';
+                    }
+                    
+                    if (window.RxToast) {
+                        window.RxToast.success(data.message || 'Operation completed successfully', 'Success');
+                    }
+                } else {
+                    error.style.display = 'block';
+                    document.getElementById('pharm-error-msg').textContent = data.message;
+                    
+                    // Shake animation
+                    const card = document.querySelector('.rx-wizard[data-wizard="pharm"]');
+                    card.classList.add('rx-shake');
+                    setTimeout(() => card.classList.remove('rx-shake'), 600);
+                    
+                    if (window.RxToast) {
+                        window.RxToast.error(data.message, 'Operation Failed');
+                    }
+                }
+            })
+            .catch(() => {
+                loading.style.display = 'none';
+                error.style.display   = 'block';
+                document.getElementById('pharm-error-msg').textContent = 'Network error — please retry.';
+                
+                if (window.RxToast) {
+                    window.RxToast.error('Network error — please retry', 'Connection Failed');
+                }
+            });
+    };
+
+    window.pharmRestart = function() {
+        wizardGo('pharm', 1);
+        document.getElementById('pharm-file-input').value = '';
+        document.getElementById('pharm-file-name').style.display = 'none';
+        document.getElementById('pharm-step1-next').disabled = true;
+        
+        const dz = document.getElementById('pharm-dropzone');
+        if (dz) dz.classList.remove('rx-dropzone--has-file');
+        
+        document.getElementById('pharm-dispense-idle').style.display    = 'block';
+        document.getElementById('pharm-dispense-loading').style.display = 'none';
+        document.getElementById('pharm-dispense-success').style.display = 'none';
+        document.getElementById('pharm-dispense-error').style.display   = 'none';
+    };
+
+    // Go back to action selection (Step 3) without re-uploading the file
+    window.pharmTryAnotherAction = function() {
+        // Reset display states but keep the file loaded
+        document.getElementById('pharm-dispense-idle').style.display    = 'block';
+        document.getElementById('pharm-dispense-loading').style.display = 'none';
+        document.getElementById('pharm-dispense-success').style.display = 'none';
+        document.getElementById('pharm-dispense-error').style.display   = 'none';
+        
+        // Clear payload paper if shown
+        const paperEl = document.getElementById('pharm-payload-paper');
+        if (paperEl) {
+            paperEl.style.display = 'none';
+            paperEl.innerHTML = '';
+        }
+        
+        // Go to Step 3 (action selection)
+        wizardGo('pharm', 3);
+    };
+
+    // ========== CERTIFICATE LIST (Admin) ==========
+    window.loadCertificateList = function() {
+        const tbody = document.getElementById('cert-list-body');
+        if (!tbody) return;
+        
+        tbody.innerHTML = '<tr><td colspan="4" style="padding:16px; text-align:center; color:var(--rx-muted);"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>';
+        
+        fetch('/api/list-certificates')
+            .then(r => r.json())
+            .then(data => {
+                const certs = data.certificates || [];
+                if (certs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="padding:16px; text-align:center; color:var(--rx-muted);">No certificates found</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = '';
+                certs.forEach(cert => {
+                    const typeColor = cert.type === 'Root CA' ? '#f59e0b' : (cert.type === 'Doctor' ? '#10b981' : '#8b5cf6');
+                    const serialShort = cert.serial.length > 16 ? cert.serial.substring(0, 16) + '...' : cert.serial;
+                    const isRootCA = cert.type === 'Root CA';
+                    const tr = document.createElement('tr');
+                    tr.style.borderBottom = '1px solid var(--rx-border)';
+                    
+                    // Root CA gets a "Protected" badge, other certs get select button
+                    const actionCell = isRootCA 
+                        ? `<span style="background:#ef444422; color:#ef4444; padding:3px 8px; border-radius:4px; font-size:0.65rem; font-weight:600;" title="Root CA cannot be revoked - it would invalidate the entire PKI">
+                               <i class="fas fa-shield-alt"></i> Protected
+                           </span>`
+                        : `<button onclick="selectCertForRevoke('${cert.serial}', '${cert.name}')" class="rx-btn rx-btn--outline" style="padding:4px 10px; font-size:0.7rem;" title="Use this serial for revocation">
+                               <i class="fas fa-arrow-right"></i>
+                           </button>`;
+                    
+                    tr.innerHTML = `
+                        <td style="padding:8px 10px; color:var(--rx-text); font-weight:500;">${cert.name}</td>
+                        <td style="padding:8px 10px;"><span style="background:${typeColor}22; color:${typeColor}; padding:2px 8px; border-radius:4px; font-size:0.7rem; font-weight:600;">${cert.type}</span></td>
+                        <td style="padding:8px 10px; font-family:monospace; font-size:0.7rem; color:var(--rx-muted);" title="${cert.serial}">${serialShort}</td>
+                        <td style="padding:8px 6px; text-align:center;">
+                            ${actionCell}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            })
+            .catch(err => {
+                tbody.innerHTML = '<tr><td colspan="4" style="padding:16px; text-align:center; color:var(--rx-danger);">Failed to load certificates</td></tr>';
+            });
+    };
+    
+    window.selectCertForRevoke = function(serial, name) {
+        const input = document.getElementById('revoke-serial-input');
+        if (input) {
+            input.value = serial;
+            input.style.transition = 'border-color 0.2s, background 0.2s';
+            input.style.borderColor = 'var(--rx-accent)';
+            input.style.background = 'rgba(0,94,184,0.08)';
+            setTimeout(() => {
+                input.style.borderColor = '';
+                input.style.background = '';
+            }, 1000);
+            if (window.RxToast) {
+                window.RxToast.success(`Selected: ${name}`, 'Certificate');
+            }
+            // Scroll to the revocation form
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input.focus();
+        }
+    };
+    
+    // Auto-load certificate list on admin page
+    if (document.getElementById('cert-list-body')) {
+        loadCertificateList();
+    }
+
+    // ========== ADMIN WORKFLOWS ==========
+    window.unlockAuditLogs = function() {
+        const pass = document.getElementById("ca-audit-pass").value;
+        
+        if (!pass) {
+            if (window.RxToast) {
+                window.RxToast.warning('Please enter the CA passphrase', 'Input Required');
+            }
+            return;
+        }
+        
+        const fd = new FormData();
+        fd.append("ca_password", pass);
+
+        if (window.RxToast) {
+            window.RxToast.info('Decrypting forensic log chain...', 'Processing');
+        }
+
+        fetch("/admin/get-logs", { method: "POST", body: fd })
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === "error") {
+                    const fb = document.getElementById("admin-feedback");
+                    fb.innerHTML = `<div class="rx-feedback rx-feedback--error"><i class="fas fa-triangle-exclamation"></i> Forensic Decryption Failed.</div>`;
+                    setTimeout(() => fb.innerHTML = "", 4000);
+                    
+                    if (window.RxToast) {
+                        window.RxToast.error('Invalid CA passphrase or corrupted chain', 'Decryption Failed');
+                    }
+                } else {
+                    document.getElementById("audit-placeholder").style.display = "none";
+                    document.getElementById("audit-table-container").style.display = "block";
+                    
+                    const tbody = document.getElementById("audit-table-body");
+                    tbody.innerHTML = "";
+                    
+                    data.logs.forEach(l => {
+                        const cls = l.status === "SUCCESS" 
+                            ? "color:var(--rx-accent);font-weight:800;" 
+                            : "color:var(--rx-danger);font-weight:800;";
+                        tbody.innerHTML += `<tr>
+                            <td>${l.timestamp}</td>
+                            <td style="font-weight:700;">${l.operation}</td>
+                            <td style="${cls}">${l.status}</td>
+                            <td><span class="rx-identity-badge">${l.actor_role}</span></td>
+                            <td style="color:#64748b;">${l.details || 'ROOT'}</td>
+                        </tr>`;
+                    });
+                    
+                    if (window.RxToast) {
+                        window.RxToast.success(`Loaded ${data.logs.length} audit entries`, 'Chain Decrypted');
+                    }
+                }
+            })
+            .catch(() => {
+                if (window.RxToast) {
+                    window.RxToast.error('Network error — please retry', 'Connection Failed');
+                }
+            });
+    };
+
+    // ========== REMOVE USER ==========
+    // Handled by auth.js: confirmRemoveUser(username)
+
+    // ========== FORM ENHANCEMENT ==========
+    // Handle admin form submissions with AJAX and toast feedback
+    const createUserForm = document.getElementById('create-user-form');
+    if (createUserForm) {
+        createUserForm.addEventListener('submit', function(e) {
+            e.preventDefault(); // Prevent normal form submission
+            
+            const formData = new FormData(createUserForm);
+            
+            if (window.RxToast) {
+                window.RxToast.info('Creating new user credential...', 'Processing');
+            }
+            
+            fetch('/admin/create-user', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                // Check if it's a redirect (success case)
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return null;
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data && data.status === 'error') {
+                    // Show error in feedback div
+                    const fb = document.getElementById('admin-feedback');
+                    fb.innerHTML = `<div class="rx-feedback rx-feedback--error" style="margin-bottom:1rem; padding:1rem 1.25rem; border-radius:12px; background:linear-gradient(135deg, rgba(220,38,38,0.1), rgba(220,38,38,0.05)); border:1px solid rgba(220,38,38,0.2); display:flex; align-items:center; gap:12px;">
+                        <i class="fas fa-triangle-exclamation" style="color:#dc2626; font-size:1.1rem;"></i>
+                        <span style="color:#7f1d1d; font-weight:600; font-size:0.9rem;">${data.message}</span>
+                        <button onclick="this.parentElement.remove()" style="margin-left:auto; background:none; border:none; color:#dc2626; cursor:pointer; padding:4px;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>`;
+                    
+                    // Also show toast
+                    if (window.RxToast) {
+                        window.RxToast.error(data.message, 'Authorization Failed');
+                    }
+                    
+                    // Auto-remove after 8 seconds
+                    setTimeout(() => {
+                        const errorDiv = fb.querySelector('.rx-feedback--error');
+                        if (errorDiv) errorDiv.remove();
+                    }, 8000);
+                }
+            })
+            .catch(err => {
+                console.error('Form submission error:', err);
+                if (window.RxToast) {
+                    window.RxToast.error('Network error occurred', 'Request Failed');
+                }
+            });
+        });
+    }
+
+    // Universal AJAX handler for other admin forms
+    function setupAdminForm(formId, processingMsg, successTitle, errorTitle) {
+        const form = document.getElementById(formId);
+        if (!form) return;
+        
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(form);
+            const actionUrl = form.getAttribute('action');
+
+            // ── Per-form pre-flight validation ──
+            if (formId === 'init-ca-form') {
+                const cn = (formData.get('cn') || '').trim();
+                const pw = (formData.get('password') || '').trim();
+                if (!cn) { if (window.RxToast) window.RxToast.warning('Please enter the Authority Name', 'Required'); form.querySelector('[name="cn"]').focus(); return; }
+                if (!pw) { if (window.RxToast) window.RxToast.warning('Please enter the CA Master Key passphrase', 'Required'); form.querySelector('[name="password"]').focus(); return; }
+            }
+            if (formId === 'issue-cert-form') {
+                const cn = (formData.get('ee_cn') || '').trim();
+                const ep = (formData.get('ee_pass') || '').trim();
+                const cp = (formData.get('ca_pass') || '').trim();
+                if (!cn) { if (window.RxToast) window.RxToast.warning('Please enter the Clinician Name', 'Required'); form.querySelector('[name="ee_cn"]').focus(); return; }
+                if (!ep) { if (window.RxToast) window.RxToast.warning('Please enter the Clinician Key Passphrase', 'Required'); form.querySelector('[name="ee_pass"]').focus(); return; }
+                if (!cp) { if (window.RxToast) window.RxToast.warning('Please enter the CA Master Key', 'Required'); form.querySelector('[name="ca_pass"]').focus(); return; }
+            }
+            if (formId === 'revoke-cert-form') {
+                const serial = (formData.get('serial') || '').trim();
+                const reason = (formData.get('reason') || '').trim();
+                if (!serial) { if (window.RxToast) window.RxToast.warning('Please enter the certificate Hex Serial Code', 'Required'); form.querySelector('[name="serial"]').focus(); return; }
+                if (!reason) { if (window.RxToast) window.RxToast.warning('Please enter a reason for revocation', 'Required'); form.querySelector('[name="reason"]').focus(); return; }
+            }
+
+            if (window.RxToast) {
+                window.RxToast.info(processingMsg, 'Processing');
+            }
+            
+            fetch(actionUrl, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return null;
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data && data.status === 'error') {
+                    const fb = document.getElementById('admin-feedback');
+                    fb.innerHTML = `<div class="rx-feedback rx-feedback--error" style="margin-bottom:1rem; padding:1rem 1.25rem; border-radius:12px; background:linear-gradient(135deg, rgba(220,38,38,0.1), rgba(220,38,38,0.05)); border:1px solid rgba(220,38,38,0.2); display:flex; align-items:center; gap:12px;">
+                        <i class="fas fa-triangle-exclamation" style="color:#dc2626; font-size:1.1rem;"></i>
+                        <span style="color:#7f1d1d; font-weight:600; font-size:0.9rem;">${data.message}</span>
+                        <button onclick="this.parentElement.remove()" style="margin-left:auto; background:none; border:none; color:#dc2626; cursor:pointer; padding:4px;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>`;
+                    
+                    if (window.RxToast) {
+                        window.RxToast.error(data.message, errorTitle);
+                    }
+                    
+                    setTimeout(() => {
+                        const errorDiv = fb.querySelector('.rx-feedback--error');
+                        if (errorDiv) errorDiv.remove();
+                    }, 8000);
+                }
+            })
+            .catch(err => {
+                console.error('Form submission error:', err);
+                if (window.RxToast) {
+                    window.RxToast.error('Network error occurred', 'Request Failed');
+                }
+            });
+        });
+    }
+
+    // Setup all admin forms
+    setupAdminForm('init-ca-form', 'Initializing Root CA...', 'CA Initialized', 'CA Initialization Failed');
+    setupAdminForm('issue-cert-form', 'Issuing certificate...', 'Certificate Issued', 'Certificate Issuance Failed');
+    setupAdminForm('revoke-cert-form', 'Revoking certificate...', 'Certificate Revoked', 'Revocation Failed');
+
+})();
+</script>
+<script src="/static/js/auth.js"></script>
+{% endblock %}

@@ -1,0 +1,658 @@
+/* =============================================
+   RxShield — Medical-Security Components v2.0
+   Enhanced UI Components with Premium Polish
+   ============================================= */
+
+/* ---------- MEDICAL CARD CONTAINERS (Enhanced Glassmorphism) ---------- */
+.card-medical {
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-top: 4px solid #005eb8;
+    box-shadow: 
+        0 8px 32px rgba(0, 94, 184, 0.08),
+        0 2px 8px rgba(0, 0, 0, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    padding: 28px;
+    margin-bottom: 24px;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: visible;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.card-medical::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.1) 0%,
+        transparent 50%
+    );
+    pointer-events: none;
+}
+
+.card-medical:hover {
+    transform: translateY(-4px);
+    box-shadow: 
+        0 16px 48px rgba(0, 94, 184, 0.12),
+        0 4px 16px rgba(0, 0, 0, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.card-header {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #005eb8;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(0, 94, 184, 0.1);
+    padding-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    letter-spacing: -0.01em;
+}
+
+.card-header i {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+/* ---------- PROFESSIONAL FORM ELEMENTS ---------- */
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    letter-spacing: 0.01em;
+}
+
+.form-label__icon {
+    color: #00a39b;
+    font-size: 0.9em;
+}
+
+.form-control {
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 0.95rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ffffff 0%, #fcfdfe 100%);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: inherit;
+    color: #1e293b;
+}
+
+.form-control:hover {
+    border-color: #cbd5e1;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #005eb8;
+    box-shadow: 
+        0 0 0 4px rgba(0, 94, 184, 0.12),
+        0 2px 8px rgba(0, 94, 184, 0.08);
+    background: #ffffff;
+}
+
+.form-control::placeholder {
+    color: #94a3b8;
+}
+
+/* Validation states */
+.form-control.is-valid {
+    border-color: #00a39b;
+    box-shadow: 0 0 0 3px rgba(0, 163, 155, 0.12);
+}
+
+.form-control.is-invalid {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
+/* ---------- ACTION ICON BUTTONS ---------- */
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-icon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.btn-icon:hover::before {
+    opacity: 0.08;
+}
+
+.btn-icon:active {
+    transform: scale(0.95);
+}
+
+.btn-icon img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    transition: transform 0.2s;
+}
+
+.btn-icon:hover img {
+    transform: scale(1.1);
+}
+
+.btn-icon--security {
+    background: rgba(0, 163, 155, 0.1);
+    color: #00a39b;
+}
+
+.btn-icon--security.pulse-success {
+    animation: iconPulseSuccess 0.6s ease-out;
+}
+
+@keyframes iconPulseSuccess {
+    0% { box-shadow: 0 0 0 0 rgba(0, 163, 155, 0.7); }
+    50% { box-shadow: 0 0 0 12px rgba(0, 163, 155, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 163, 155, 0); }
+}
+
+.btn-icon--audit {
+    background: rgba(0, 94, 184, 0.1);
+    color: #005eb8;
+}
+
+/* ---------- HIGH-CONTRAST BUTTONS ---------- */
+.btn-medical {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 28px;
+    font-weight: 700;
+    text-align: center;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    font-size: 0.9rem;
+    font-family: inherit;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-medical::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+    transition: left 0.5s ease;
+}
+
+.btn-medical:hover::before {
+    left: 100%;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #005eb8 0%, #003d7a 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(0, 94, 184, 0.25);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 94, 184, 0.35);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #00a39b 0%, #007f7a 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(0, 163, 155, 0.25);
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 163, 155, 0.35);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(220, 38, 38, 0.25);
+}
+
+.btn-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid #005eb8;
+    color: #005eb8;
+}
+
+.btn-outline:hover {
+    background: #005eb8;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 94, 184, 0.25);
+}
+
+/* ---------- SECURITY & FEEDBACK ALERTS ---------- */
+.alert {
+    padding: 18px 20px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.alert::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, rgba(0, 163, 155, 0.08) 0%, rgba(0, 163, 155, 0.04) 100%);
+    color: #004d47;
+    border: 1px solid rgba(0, 163, 155, 0.2);
+}
+
+.alert-success::before {
+    background: linear-gradient(180deg, #00a39b, #007f7a);
+}
+
+.alert-error {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(220, 38, 38, 0.04) 100%);
+    color: #7f1d1d;
+    border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+.alert-error::before {
+    background: linear-gradient(180deg, #dc2626, #b91c1c);
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);
+    color: #78350f;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.alert-warning::before {
+    background: linear-gradient(180deg, #f59e0b, #d97706);
+}
+
+.alert-info {
+    background: linear-gradient(135deg, rgba(0, 94, 184, 0.08) 0%, rgba(0, 94, 184, 0.04) 100%);
+    color: #1e3a5f;
+    border: 1px solid rgba(0, 94, 184, 0.2);
+}
+
+.alert-info::before {
+    background: linear-gradient(180deg, #005eb8, #003d7a);
+}
+
+/* ---------- AUDIT LOG TERMINAL VIEW ---------- */
+.audit-container {
+    background: linear-gradient(180deg, #0f172a 0%, #1e2125 100%);
+    color: #d1d4d7;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    padding: 24px;
+    border-radius: 16px;
+    max-height: 320px;
+    overflow-y: auto;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    box-shadow: 
+        inset 0 2px 8px rgba(0, 0, 0, 0.3),
+        0 4px 16px rgba(0, 0, 0, 0.2);
+    border: 1px solid #2d3748;
+}
+
+.log-entry {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 8px 0;
+    transition: background 0.2s;
+}
+
+.log-entry:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.log-entry .timestamp { 
+    color: #64748b; 
+    margin-right: 12px;
+    font-weight: 600;
+}
+
+.log-entry .status-success { 
+    color: #00ff9d; 
+    font-weight: 700;
+    text-shadow: 0 0 8px rgba(0, 255, 157, 0.4);
+}
+
+.log-entry .status-fail { 
+    color: #f87171; 
+    font-weight: 700;
+    text-shadow: 0 0 8px rgba(248, 113, 113, 0.4);
+}
+
+/* ---------- LAYOUT HELPERS (base.html) ---------- */
+.rx-topbar {
+    background: linear-gradient(135deg, #003d7a 0%, #005eb8 60%, #0070d4 100%);
+    padding: 1rem 2rem;
+    box-shadow: 
+        0 4px 20px rgba(0, 94, 184, 0.2),
+        0 1px 0 rgba(255, 255, 255, 0.1) inset;
+    position: sticky;
+    top: 0;
+    z-index: 1100;
+}
+
+.rx-topbar__inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.rx-topbar__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.rx-topbar__icon {
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.rx-topbar__title {
+    font-size: 1.2rem;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+    font-weight: 400;
+}
+
+.rx-topbar__title strong {
+    font-weight: 800;
+}
+
+.rx-topbar__toggle {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    backdrop-filter: blur(4px);
+}
+
+.rx-topbar__toggle:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+}
+
+.rx-main {
+    max-width: 1400px;
+    margin: 2.5rem auto;
+    padding: 0 2rem;
+}
+
+.rx-footer {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: #64748b;
+    font-size: 0.85rem;
+    background: linear-gradient(180deg, transparent 0%, rgba(0, 94, 184, 0.02) 100%);
+}
+
+.rx-footer p {
+    margin: 0;
+}
+
+/* Utility: full-width override for dashboard */
+.w-100 { width: 100%; }
+
+/* ========== RESPONSIVE FIXES FOR NAVIGATION & BUTTONS ========== */
+
+/* Identity Management and action button containers */
+.rx-identity-panel,
+.rx-action-panel,
+.rx-btn-container {
+    position: relative;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Fix absolute positioned buttons that extend beyond viewport */
+.btn-medical,
+.btn-primary,
+.btn-success,
+.btn-danger,
+.btn-outline {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Responsive breakpoint for small screens */
+@media (max-width: 768px) {
+    .card-medical {
+        padding: 16px;
+        margin-bottom: 16px;
+    }
+    
+    .card-header {
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 1rem;
+        padding-bottom: 12px;
+    }
+    
+    .btn-medical {
+        padding: 12px 18px;
+        font-size: 0.8rem;
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .form-group {
+        margin-bottom: 16px;
+    }
+    
+    .form-control {
+        padding: 12px 14px;
+        font-size: 0.9rem;
+    }
+    
+    .alert {
+        padding: 14px 16px;
+        font-size: 0.85rem;
+    }
+    
+    /* Topbar responsive */
+    .rx-topbar {
+        padding: 0.75rem 1rem;
+    }
+    
+    .rx-topbar__inner {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .rx-topbar__brand {
+        flex-wrap: wrap;
+    }
+    
+    .rx-topbar__actions {
+        flex-wrap: wrap;
+        width: 100%;
+        justify-content: flex-end;
+    }
+    
+    /* Footer responsive */
+    .rx-footer {
+        padding: 1.5rem 1rem;
+    }
+    
+    .rx-footer > div {
+        flex-direction: column;
+        gap: 8px !important;
+    }
+    
+    .rx-footer > div > span {
+        display: none;
+    }
+    
+    /* Audit container responsive */
+    .audit-container {
+        padding: 16px;
+        max-height: 250px;
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .card-medical {
+        padding: 12px;
+        border-radius: 12px;
+    }
+    
+    .btn-medical {
+        padding: 10px 14px;
+        font-size: 0.75rem;
+    }
+    
+    .form-control {
+        padding: 10px 12px;
+    }
+    
+    .crypto-badge {
+        font-size: 0.6rem;
+        padding: 3px 8px;
+    }
+}
+
+/* ---------- CRYPTO BADGE STYLES ---------- */
+.crypto-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: rgba(0, 163, 155, 0.1);
+    border: 1px solid rgba(0, 163, 155, 0.2);
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #00a39b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.crypto-badge--primary {
+    background: rgba(0, 94, 184, 0.1);
+    border-color: rgba(0, 94, 184, 0.2);
+    color: #005eb8;
+}
+
+.crypto-badge i {
+    font-size: 0.65rem;
+}
+
+/* ---------- PAPER TEXTURE FOR PRESCRIPTIONS ---------- */
+.prescription-paper {
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.95)),
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 27px,
+            rgba(0, 94, 184, 0.05) 27px,
+            rgba(0, 94, 184, 0.05) 28px
+        );
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 28px 32px;
+    box-shadow: 
+        0 4px 24px rgba(0, 0, 0, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    position: relative;
+    font-family: 'Inter', sans-serif;
+}
+
+.prescription-paper::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 56px;
+    bottom: 0;
+    width: 1px;
+    background: rgba(220, 38, 38, 0.12);
+}
+
+.prescription-paper::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+    background: url('/static/img/icons/prescription.png') center/contain no-repeat;
+    opacity: 0.1;
+}

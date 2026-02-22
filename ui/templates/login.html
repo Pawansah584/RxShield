@@ -1,0 +1,598 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+/* ===== LOGIN PAGE STYLES ===== */
+.rx-login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1rem, 3vw, 2rem);
+    background: 
+        linear-gradient(135deg, rgba(0, 94, 184, 0.03) 0%, rgba(0, 163, 155, 0.03) 100%),
+        repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(0, 94, 184, 0.01) 50px, rgba(0, 94, 184, 0.01) 51px),
+        repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(0, 94, 184, 0.01) 50px, rgba(0, 94, 184, 0.01) 51px);
+    transition: background 0.3s ease;
+}
+
+/* Dark mode support */
+body.dark-mode .rx-login-wrapper {
+    background: 
+        linear-gradient(135deg, rgba(0, 94, 184, 0.1) 0%, rgba(0, 163, 155, 0.08) 100%),
+        #0f172a;
+}
+
+.rx-login-card {
+    width: 100%;
+    max-width: clamp(340px, 90vw, 460px);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: clamp(16px, 3vw, 24px);
+    box-shadow: 
+        0 25px 50px -12px rgba(0, 94, 184, 0.15),
+        0 0 0 1px rgba(0, 94, 184, 0.05);
+    overflow: hidden;
+    animation: rxLoginSlideUp 0.6s ease;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+body.dark-mode .rx-login-card {
+    background: rgba(30, 41, 59, 0.9);
+    box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+@keyframes rxLoginSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.rx-login-header {
+    background: linear-gradient(135deg, var(--rx-primary) 0%, #003d7a 100%);
+    padding: clamp(2rem, 5vw, 3rem) clamp(1.5rem, 4vw, 2.5rem);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.rx-login-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0L60 30L30 60L0 30L30 0z' fill='%23ffffff' fill-opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+}
+
+.rx-login-logo {
+    width: clamp(100px, 20vw, 140px);
+    height: clamp(100px, 20vw, 140px);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.rx-login-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    transition: transform 0.3s ease;
+}
+
+.rx-login-logo:hover img {
+    transform: scale(1.05);
+}
+
+.rx-login-subtitle {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+    margin: clamp(0.75rem, 2vw, 1.25rem) 0 0 0;
+    font-weight: 500;
+}
+
+.rx-login-body {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.rx-login-form-group {
+    margin-bottom: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.rx-login-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(0.65rem, 1.2vw, 0.75rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    margin-bottom: clamp(0.4rem, 1vw, 0.6rem);
+    transition: color 0.3s ease;
+}
+
+body.dark-mode .rx-login-label {
+    color: #94a3b8;
+}
+
+.rx-login-label i {
+    font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+    color: var(--rx-primary);
+}
+
+.rx-login-input {
+    width: 100%;
+    padding: clamp(0.7rem, 1.8vw, 1rem) clamp(0.8rem, 2vw, 1.25rem);
+    font-size: clamp(0.85rem, 1.8vw, 1rem);
+    border: 2px solid #e2e8f0;
+    border-radius: clamp(8px, 1.5vw, 12px);
+    background: #fff;
+    transition: all 0.2s ease;
+    font-family: 'Inter', sans-serif;
+}
+
+body.dark-mode .rx-login-input {
+    background: #1e293b;
+    border-color: #475569;
+    color: #e2e8f0;
+}
+
+.rx-login-input:focus {
+    outline: none;
+    border-color: var(--rx-primary);
+    box-shadow: 0 0 0 4px rgba(0, 94, 184, 0.1);
+}
+
+body.dark-mode .rx-login-input:focus {
+    background: #0f172a;
+    box-shadow: 0 0 0 4px rgba(0, 94, 184, 0.2);
+}
+
+.rx-login-input::placeholder {
+    color: #94a3b8;
+}
+
+.rx-login-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: clamp(0.7rem, 1.8vw, 1rem);
+    border-radius: clamp(8px, 1.5vw, 12px);
+    margin-bottom: clamp(1rem, 2.5vw, 1.5rem);
+    font-size: clamp(0.8rem, 1.6vw, 0.9rem);
+    font-weight: 600;
+    animation: rxShake 0.5s ease;
+}
+
+.rx-login-alert--error {
+    background: rgba(220, 38, 38, 0.08);
+    color: #dc2626;
+    border: 1px solid rgba(220, 38, 38, 0.15);
+}
+
+body.dark-mode .rx-login-alert--error {
+    background: rgba(220, 38, 38, 0.15);
+}
+
+@keyframes rxShake {
+    0%, 100% { transform: translateX(0); }
+    10%, 50%, 90% { transform: translateX(-6px); }
+    30%, 70% { transform: translateX(6px); }
+}
+
+.rx-login-btn {
+    width: 100%;
+    padding: clamp(0.8rem, 2vw, 1.1rem);
+    font-size: clamp(0.85rem, 1.8vw, 1rem);
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--rx-primary) 0%, var(--rx-accent) 100%);
+    border: none;
+    border-radius: clamp(8px, 1.5vw, 12px);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+}
+
+.rx-login-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.rx-login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 94, 184, 0.35);
+}
+
+.rx-login-btn:hover::before {
+    opacity: 1;
+}
+
+.rx-login-btn:active {
+    transform: translateY(0);
+}
+
+.rx-login-footer {
+    text-align: center;
+    padding: clamp(1rem, 2.5vw, 1.5rem) clamp(1.5rem, 4vw, 2rem);
+    border-top: 1px solid #f1f5f9;
+    background: rgba(248, 250, 252, 0.5);
+    transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+body.dark-mode .rx-login-footer {
+    border-top-color: #334155;
+    background: rgba(15, 23, 42, 0.5);
+}
+
+.rx-login-footer p {
+    margin: 0;
+    font-size: clamp(0.65rem, 1.3vw, 0.75rem);
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.rx-login-crypto-badges {
+    display: flex;
+    gap: clamp(4px, 1vw, 8px);
+    justify-content: center;
+    margin-top: clamp(0.5rem, 1.5vw, 0.85rem);
+    flex-wrap: wrap;
+}
+
+.rx-login-badge {
+    font-size: clamp(0.5rem, 1vw, 0.65rem);
+    font-weight: 700;
+    padding: clamp(3px, 0.8vw, 5px) clamp(6px, 1.5vw, 12px);
+    border-radius: 20px;
+    background: rgba(0, 94, 184, 0.06);
+    color: var(--rx-primary);
+    border: 1px solid rgba(0, 94, 184, 0.1);
+    transition: background 0.3s ease;
+}
+
+body.dark-mode .rx-login-badge {
+    background: rgba(0, 94, 184, 0.15);
+    border-color: rgba(0, 94, 184, 0.25);
+}
+
+</style>
+
+<div class="rx-login-wrapper">
+    <div class="rx-login-card">
+        <div class="rx-login-header">
+            <!-- Logo only - no text branding -->
+            <div class="rx-login-logo">
+                <img src="/static/img/logo.png" alt="RxShield Logo">
+            </div>
+            <p class="rx-login-subtitle">Secure Clinical Authentication Portal</p>
+        </div>
+        
+        <div class="rx-login-body">
+
+            <!-- ===== SECTION: Normal Login Form ===== -->
+            <div id="fp-login-section">
+                {% if error %}
+                <div class="rx-login-alert rx-login-alert--error">
+                    <i class="fas fa-shield-exclamation"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                <form action="/login" method="POST" id="login-form">
+                    <div class="rx-login-form-group">
+                        <label class="rx-login-label">
+                            <i class="fas fa-user-shield"></i>
+                            Hospital Username
+                        </label>
+                        <input type="text" name="username" class="rx-login-input" placeholder="Enter your username" required autocomplete="username">
+                    </div>
+
+                    <div class="rx-login-form-group">
+                        <label class="rx-login-label">
+                            <i class="fas fa-key"></i>
+                            Security Password
+                        </label>
+                        <input type="password" name="password" id="password" class="rx-login-input" placeholder="Enter your password" required autocomplete="current-password">
+                    </div>
+
+                    <button type="submit" class="rx-login-btn">
+                        <i class="fas fa-shield-halved"></i>
+                        <span>Authorize Access</span>
+                    </button>
+                </form>
+
+                <div style="text-align:center; margin-top:18px;">
+                    <a href="javascript:void(0)" onclick="_fpShowSection('fp-step1-section')" style="font-size:0.82rem; color:#6366f1; text-decoration:none; font-weight:600; cursor:pointer;">
+                        <i class="fas fa-circle-question" style="margin-right:4px;"></i>Forgot Password?
+                    </a>
+                </div>
+            </div>
+
+            <!-- ===== SECTION: FP Step 1 — Username + Recovery Email ===== -->
+            <div id="fp-step1-section" style="display:none;">
+                <p style="font-size:0.84rem; color:#64748b; margin-bottom:18px; text-align:center;">
+                    Enter your username and recovery email to receive a one-time reset code.
+                </p>
+                <div class="rx-login-form-group">
+                    <label class="rx-login-label"><i class="fas fa-user-shield"></i> Username</label>
+                    <input type="text" id="fp-username-input" class="rx-login-input" placeholder="Your username" autocomplete="username">
+                </div>
+                <div class="rx-login-form-group">
+                    <label class="rx-login-label"><i class="fas fa-envelope"></i> Recovery Email</label>
+                    <input type="email" id="fp-email-input" class="rx-login-input" placeholder="your@email.com" autocomplete="email">
+                </div>
+                <small id="fp-step1-error" style="display:none; color:#dc2626; font-size:0.75rem; font-weight:600; margin-bottom:10px; display:block;"></small>
+                <button id="fp-send-otp-btn" class="rx-login-btn" onclick="fpRequestOtp()">
+                    <i class="fas fa-paper-plane"></i> <span>Send OTP</span>
+                </button>
+                <div style="text-align:center; margin-top:16px;">
+                    <a href="javascript:void(0)" onclick="clearInterval(window._fpOtpTimer); _fpShowSection('fp-login-section')" style="font-size:0.8rem; color:#94a3b8; text-decoration:none; cursor:pointer;">
+                        <i class="fas fa-arrow-left" style="margin-right:4px;"></i>Back to Login
+                    </a>
+                </div>
+            </div>
+
+            <!-- ===== SECTION: FP Step 2 — OTP + New Password ===== -->
+            <div id="fp-step2-section" style="display:none;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                    <p style="font-size:0.84rem; color:#64748b; margin:0;">OTP sent! Enter code and new password.</p>
+                    <span id="fp-countdown" style="font-size:0.85rem; font-weight:800; color:#fbbf24; font-family:monospace;">1:00</span>
+                </div>
+                <small id="fp-step2-error" style="display:none; color:#dc2626; font-size:0.75rem; font-weight:600; margin-bottom:8px; display:block;"></small>
+                <div class="rx-login-form-group">
+                    <input type="text" id="fp-otp-input" class="rx-login-input" placeholder="6-Digit Code"
+                           maxlength="6" autocomplete="one-time-code" inputmode="numeric"
+                           style="letter-spacing:0.35em; font-size:1.15rem; text-align:center;">
+                </div>
+                <div class="rx-login-form-group" style="position:relative;">
+                    <label class="rx-login-label"><i class="fas fa-lock"></i> New Password</label>
+                    <input type="password" id="fp-new-pw" class="rx-login-input" placeholder="New Password"
+                           style="padding-right:44px;" oninput="fpCheckPwMatch()">
+                    <span onclick="_fpTogglePw('fp-new-pw',this)"
+                          style="position:absolute;right:14px;bottom:14px;cursor:pointer;color:#64748b;font-size:0.85rem;">
+                        <i class="fas fa-eye"></i>
+                    </span>
+                </div>
+                <small style="display:block; margin:-8px 0 10px; font-size:0.7rem; color:#94a3b8;">Min 8 chars, uppercase, lowercase, digit, special char</small>
+                <div class="rx-login-form-group" style="position:relative;">
+                    <label class="rx-login-label"><i class="fas fa-lock-open"></i> Confirm Password</label>
+                    <input type="password" id="fp-confirm-pw" class="rx-login-input" placeholder="Confirm New Password"
+                           style="padding-right:44px;" oninput="fpCheckPwMatch()">
+                    <span onclick="_fpTogglePw('fp-confirm-pw',this)"
+                          style="position:absolute;right:14px;bottom:14px;cursor:pointer;color:#64748b;font-size:0.85rem;">
+                        <i class="fas fa-eye"></i>
+                    </span>
+                </div>
+                <small id="fp-pw-match-hint" style="display:none; font-size:0.72rem; font-weight:600; margin:-6px 0 12px;"></small>
+                <button id="fp-reset-btn" class="rx-login-btn" style="margin-bottom:10px;" onclick="fpResetWithOtp()">
+                    <i class="fas fa-shield-halved"></i> <span>Reset Password</span>
+                </button>
+                <button id="fp-resend-btn" class="rx-login-btn"
+                        style="background:transparent; color:#6366f1; box-shadow:none; border:1.5px solid #6366f1; margin-bottom:0;"
+                        disabled onclick="fpResendOtp()">
+                    <i class="fas fa-rotate"></i>
+                    <span>Resend OTP &mdash; <span id="fp-resend-timer">1:00</span></span>
+                </button>
+                <div style="text-align:center; margin-top:16px;">
+                    <a href="javascript:void(0)" onclick="_fpShowSection('fp-step1-section')" style="font-size:0.8rem; color:#94a3b8; text-decoration:none; cursor:pointer;">
+                        <i class="fas fa-arrow-left" style="margin-right:4px;"></i>Back
+                    </a>
+                </div>
+            </div>
+
+            <!-- ===== SECTION: FP Step 3 — Success ===== -->
+            <div id="fp-success-section" style="display:none; text-align:center; padding:0.5rem 0 1rem;">
+                <i class="fas fa-circle-check" style="font-size:3rem; color:#10b981; margin-bottom:1rem; display:block;"></i>
+                <p style="font-size:1rem; font-weight:700; color:#10b981; margin-bottom:6px;">Password Reset!</p>
+                <p style="font-size:0.82rem; color:#64748b; margin-bottom:22px;">Your password has been updated. Please log in with your new credentials.</p>
+                <a href="/" class="rx-login-btn" style="text-decoration:none; display:inline-flex;">
+                    <i class="fas fa-arrow-right-to-bracket"></i>
+                    <span style="margin-left:8px;">Back to Login</span>
+                </a>
+            </div>
+
+        </div>
+        
+        <div class="rx-login-footer">
+            <p>
+                <i class="fas fa-lock"></i>
+                Protected by enterprise-grade cryptography
+            </p>
+            <div class="rx-login-crypto-badges">
+                <span class="rx-login-badge">PBKDF2-SHA256</span>
+                <span class="rx-login-badge">RSA-4096</span>
+                <span class="rx-login-badge">AES-256-GCM</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/auth.js"></script>
+<!-- Theme toggle handled by /static/js/theme.js loaded in base.html -->
+
+<!-- ===== FORGOT PASSWORD — inline so onclick always resolves ===== -->
+<script>
+(function () {
+    'use strict';
+
+    var _fpTimer    = null;
+    var _fpUsername = '';
+
+    /* Show one section, hide the rest */
+    window._fpShowSection = function (id) {
+        var sections = ['fp-login-section', 'fp-step1-section', 'fp-step2-section', 'fp-success-section'];
+        sections.forEach(function (sid) {
+            var el = document.getElementById(sid);
+            if (el) el.style.display = (sid === id) ? 'block' : 'none';
+        });
+    };
+
+    /* 60-second countdown */
+    function startTimer() {
+        var secs = 60;
+        clearInterval(_fpTimer);
+        _fpTimer = setInterval(function () {
+            secs--;
+            var fmt = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+            var cd = document.getElementById('fp-countdown');
+            var rt = document.getElementById('fp-resend-timer');
+            var rb = document.getElementById('fp-resend-btn');
+            if (cd) { cd.textContent = fmt; cd.style.color = secs <= 30 ? '#dc2626' : '#fbbf24'; }
+            if (rt) rt.textContent = fmt;
+            if (secs <= 0) {
+                clearInterval(_fpTimer);
+                if (cd) { cd.textContent = 'Expired'; cd.style.color = '#dc2626'; }
+                if (rt) rt.textContent = '0:00';
+                if (rb) rb.disabled = false;
+            }
+        }, 1000);
+    }
+
+    /* Toggle password visibility */
+    window._fpTogglePw = function (inputId, iconEl) {
+        var inp = document.getElementById(inputId);
+        if (!inp) return;
+        var isHidden = inp.type === 'password';
+        inp.type = isHidden ? 'text' : 'password';
+        var icon = iconEl.querySelector ? iconEl.querySelector('i') : null;
+        if (icon) icon.className = isHidden ? 'fas fa-eye-slash' : 'fas fa-eye';
+    };
+
+    /* Password-match hint */
+    window.fpCheckPwMatch = function () {
+        var np   = (document.getElementById('fp-new-pw')     || {}).value || '';
+        var cp   = (document.getElementById('fp-confirm-pw') || {}).value || '';
+        var hint = document.getElementById('fp-pw-match-hint');
+        if (!hint) return;
+        if (!cp) { hint.style.display = 'none'; return; }
+        hint.style.display = 'block';
+        hint.textContent  = np === cp ? '\u2713 Passwords match' : '\u2717 Passwords do not match';
+        hint.style.color  = np === cp ? '#10b981' : '#dc2626';
+    };
+
+    /* Step 1 — send OTP */
+    window.fpRequestOtp = function () {
+        var un    = (document.getElementById('fp-username-input') || {}).value || '';
+        var email = (document.getElementById('fp-email-input')    || {}).value || '';
+        var errEl = document.getElementById('fp-step1-error');
+        if (!un.trim()) {
+            if (errEl) { errEl.textContent = 'Please enter your username.'; errEl.style.display = 'block'; }
+            return;
+        }
+        if (!email || email.indexOf('@') === -1) {
+            if (errEl) { errEl.textContent = 'Please enter a valid email address.'; errEl.style.display = 'block'; }
+            return;
+        }
+        if (errEl) errEl.style.display = 'none';
+        _fpUsername = un.trim();
+        var btn = document.getElementById('fp-send-otp-btn');
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Sending…</span>'; }
+        fetch('/forgot/request-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'username=' + encodeURIComponent(un.trim()) + '&recovery_email=' + encodeURIComponent(email.trim())
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> <span>Send OTP</span>'; }
+            if (data.status === 'success') {
+                window._fpShowSection('fp-step2-section');
+                startTimer();
+            } else {
+                if (errEl) { errEl.textContent = data.message; errEl.style.display = 'block'; }
+            }
+        })
+        .catch(function () {
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> <span>Send OTP</span>'; }
+            if (errEl) { errEl.textContent = 'Network error. Please try again.'; errEl.style.display = 'block'; }
+        });
+    };
+
+    /* Step 2 — resend OTP */
+    window.fpResendOtp = function () {
+        var email = (document.getElementById('fp-email-input') || {}).value || '';
+        var btn   = document.getElementById('fp-resend-btn');
+        var errEl = document.getElementById('fp-step2-error');
+        if (btn) btn.disabled = true;
+        fetch('/forgot/request-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'username=' + encodeURIComponent(_fpUsername) + '&recovery_email=' + encodeURIComponent(email)
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data.status === 'success') {
+                startTimer();
+                if (errEl) {
+                    errEl.textContent = '\u2713 New OTP sent!';
+                    errEl.style.color = '#10b981'; errEl.style.display = 'block';
+                    setTimeout(function () { errEl.style.display = 'none'; errEl.style.color = '#dc2626'; }, 3000);
+                }
+            } else {
+                if (errEl) { errEl.textContent = data.message; errEl.style.color = '#dc2626'; errEl.style.display = 'block'; }
+                if (btn) btn.disabled = false;
+            }
+        })
+        .catch(function () { if (btn) btn.disabled = false; });
+    };
+
+    /* Step 2 — submit new password */
+    window.fpResetWithOtp = function () {
+        var code  = (document.getElementById('fp-otp-input')   || {}).value || '';
+        var np    = (document.getElementById('fp-new-pw')      || {}).value || '';
+        var cp    = (document.getElementById('fp-confirm-pw')  || {}).value || '';
+        var errEl = document.getElementById('fp-step2-error');
+        if (!code || code.length !== 6) {
+            if (errEl) { errEl.textContent = 'Please enter the 6-digit OTP.'; errEl.style.color = '#dc2626'; errEl.style.display = 'block'; }
+            return;
+        }
+        if (!np || np !== cp) {
+            if (errEl) { errEl.textContent = 'Passwords do not match.'; errEl.style.color = '#dc2626'; errEl.style.display = 'block'; }
+            return;
+        }
+        if (errEl) errEl.style.display = 'none';
+        var btn = document.getElementById('fp-reset-btn');
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Verifying…</span>'; }
+        fetch('/forgot/reset', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'username='    + encodeURIComponent(_fpUsername) +
+                  '&otp_code='   + encodeURIComponent(code) +
+                  '&new_pw='     + encodeURIComponent(np) +
+                  '&confirm_pw=' + encodeURIComponent(cp)
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-shield-halved"></i> <span>Reset Password</span>'; }
+            if (data.status === 'success') {
+                clearInterval(_fpTimer);
+                window._fpShowSection('fp-success-section');
+            } else {
+                if (errEl) { errEl.textContent = data.message; errEl.style.color = '#dc2626'; errEl.style.display = 'block'; }
+            }
+        })
+        .catch(function () {
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-shield-halved"></i> <span>Reset Password</span>'; }
+            if (errEl) { errEl.textContent = 'Network error. Please try again.'; errEl.style.color = '#dc2626'; errEl.style.display = 'block'; }
+        });
+    };
+}());
+</script>
+{% endblock %}

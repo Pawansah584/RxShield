@@ -1,0 +1,15 @@
+{
+  "Admin": {
+    "algorithm": "pbkdf2-hmac-sha256",
+    "email": "sahpawan8590@gmail.com",
+    "fail_count": 0,
+    "hash": "qGP7lAECv/EQc7LHr9EpbxmJlji/OP7pUOIREayuoKI=",
+    "iterations": 310000,
+    "locked_until": 0,
+    "lockout_count": 0,
+    "must_change_password": false,
+    "requires_new_cert": true,
+    "role": "admin",
+    "salt": "gkQHd5bnUZdF4PzhFtGcmg=="
+  }
+}

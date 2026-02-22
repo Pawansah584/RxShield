@@ -1,0 +1,37 @@
+# RxShield - Secure Digital Prescription System
+# Author: Pawan Kumar Sah (https://github.com/Pawansah584)
+# License: MIT
+# ================================================
+
+version: "3.9"
+
+services:
+  rxshield:
+    build: .
+    container_name: rxshield
+    working_dir: /app
+    volumes:
+      - .:/app
+      - rxshield_data:/app/data
+      - rxshield_certs:/app/certs
+      - rxshield_vault:/app/vault
+      - rxshield_prescriptions:/app/prescriptions
+    user: "rxshield"
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import pathlib,sys; sys.exit(0 if pathlib.Path('/app/main.py').exists() else 1)\""]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+    command: ["python", "main.py", "--help"]
+
+volumes:
+  rxshield_data:
+  rxshield_certs:
+  rxshield_vault:
+  rxshield_prescriptions:
